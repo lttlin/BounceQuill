@@ -60,6 +60,9 @@
   "layoutTitle": "レイアウト切替",
   "layoutDescription": "同じ項目をグリッドとリストの間で滑らかに並べ替えます。",
   "layoutHint": "グリッドまたはリストを選択",
+  "panelTitle": "ばね式開閉パネル",
+  "panelDescription": "行程を開き、ルートメモを表示すると高さが変わります。",
+  "panelHint": "クリック・Enter・Space · Esc で閉じる",
   "swipe.sierra": "シエラネバダ",
   "swipe.ca": "米国・カリフォルニア州",
   "swipe.dolomites": "ドロミーティ",
@@ -80,5 +83,12 @@
   "layout.bloom": "開花",
   "layout.wave": "波",
   "layout.grid": "グリッド",
-  "layout.list": "リスト"
+  "layout.list": "リスト",
+  "panel.title": "湖畔の周回コース",
+  "panel.stats": "4.8 km · 90 分",
+  "panel.start": "松林の入口",
+  "panel.lookout": "湖畔の展望台",
+  "panel.finish": "古い木橋",
+  "panel.notes": "ルートメモ",
+  "panel.note": "松林を抜けて脇道を少し進むと、湖を見渡せる木のベンチがあります。"
 }

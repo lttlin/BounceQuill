@@ -4,6 +4,7 @@ const paths = {
   expand: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M13 7h4v4m0-4-5 5M7 14v3h3"/>',
   switch: '<rect x="2" y="6" width="20" height="12" rx="6"/><circle cx="15.5" cy="12" r="3" fill="currentColor" stroke="none"/>',
   check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  panel: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 11h18M7 7.5h4m3.5 7 2 2 2-2"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   book: '<path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/>',
   github: '<path d="M9 22v-3c-3 .7-4.4-1.6-4.4-1.6-.6-1.2-1.6-1.5-1.6-1.5M15 22v-3.9q0-1.7-1-2.3c3.4-.5 7-1.4 7-7 0-1.8-.7-3-1.6-4Q20 3.4 19 1.6s-1.2-.4-4.3 1.4a15 15 0 0 0-5.4 0C6 1.2 5 1.6 5 1.6q-1 1.8-.4 3.2C3.7 5.8 3 7 3 8.8c0 5.6 3.6 6.5 7 7q-1 .6-1 2.3V20"/>',

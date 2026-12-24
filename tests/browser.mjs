@@ -5,6 +5,7 @@ import { parse, compileScript } from 'vue/compiler-sfc'
 import { serve } from '../scripts/serve.mjs'
 import { catalog, generate, settings } from '../src/library.js'
 import { translate, languages } from '../src/i18n.js'
+import { checkPanel, panelMotion } from './panel.mjs'
 
 const browser = await chromium.launch(process.env.OM_BROWSER === 'chromium' ? {} : { channel: 'chrome' })
 const server = await serve('dist', 0)
@@ -18,7 +19,7 @@ const watch = page => {
   })
   return page
 }
-const expected = { swipe: 1, expand: true, toggle: true, confirm: true, layout: 'list' }
+const expected = { swipe: 1, expand: true, toggle: true, confirm: true, layout: 'list', panel: true }
 const control = id => id === 'layout' ? '.list' : 'button'
 
 async function compiled(code, format, name) {
@@ -62,7 +63,7 @@ async function compiled(code, format, name) {
 }
 
 async function exportsMatrix() {
-  const p = watch(await browser.newPage({ viewport: {width: 375, height: 780} }))
+  const p = watch(await browser.newPage({ offline:true, viewport: {width: 375, height: 780} }))
   let count = 0
   for (const language of languages) {
     for (const {id, name} of catalog.components) for (const format of catalog.formats) {
@@ -85,8 +86,12 @@ async function exportsMatrix() {
       })
       await demo.locator(control(id)).click()
       assert.deepEqual(await p.evaluate(() => window.values), [expected[id]], [language, format, id].join('/'))
+      if (id === 'panel') {
+        await checkPanel(p, language)
+        assert.deepEqual(await p.evaluate(() => window.values), [true, false, true, false])
+      }
       if (format !== 'html') {
-        assert.deepEqual(await p.evaluate(() => window.delivered), [expected[id]])
+        assert.deepEqual(await p.evaluate(() => window.delivered), await p.evaluate(() => window.values))
         if (format === 'react' && id === 'toggle') {
           await p.evaluate(() => {
             window.renderHandler(v => window.delivered.push({next:v}))
@@ -107,9 +112,9 @@ async function exportsMatrix() {
       }
       count++
     }
-    console.log('Mounted and interacted with all 15 exports for ' + language)
+    console.log('Mounted and interacted with %d exports for %s', catalog.components.length * catalog.formats.length, language)
   }
-  assert.equal(count, 90)
+  assert.equal(count, catalog.components.length * catalog.formats.length * languages.length)
   await p.close()
 }
 
@@ -154,6 +159,14 @@ async function localeTests() {
           assert.ok(copy.x + copy.width < action.x && copy.height < 79, language)
         }
         await p.locator('#motion ' + control(id)).tap()
+        if (id === 'panel') {
+          await p.tap('#motion summary')
+          await p.locator('#motion details[open] p').waitFor()
+          assert.ok(await p.locator('#route').evaluate(el =>
+            el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight), language)
+          await p.tap('#trigger')
+          assert.ok(await p.locator('#route').isHidden())
+        }
       }
       await p.tap('#choose')
       await p.tap('#share')
@@ -327,6 +340,9 @@ async function workbench() {
 try {
   await workbench()
   await sharing()
+  const panelPage = watch(await browser.newPage({ locale:'en-US', reducedMotion:'no-preference' }))
+  await panelMotion(panelPage, url)
+  await panelPage.close()
   await touchGestures()
   await localeTests()
   await exportsMatrix()

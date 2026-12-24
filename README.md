@@ -4,7 +4,7 @@
 
 [简体中文](README.zh-CN.md) · [Component index](src/catalog.json) · [Guide for AI assistants](docs/AI.md)
 
-Tune a spring in the browser, try it with a pointer or keyboard, then copy a working HTML file, React component or Vue single-file component. The five examples in v0.1 use original illustrations and a shared JavaScript spring implementation. The workbench and its HTML exports run without CDNs, API keys or a backend.
+Tune a spring in the browser, try it with a pointer or keyboard, then copy a working HTML file, React component or Vue single-file component. The six examples use original illustrations and a shared JavaScript spring implementation. The workbench and its HTML exports run without CDNs, API keys or a backend.
 
 ![OpenMotion showing the Swipe Stack interaction, its preview and spring settings](docs/workbench.png)
 
@@ -28,6 +28,7 @@ Open [127.0.0.1:4311](http://127.0.0.1:4311/). Set `PORT` to change the port. Th
 | `toggle` | Drag Switch | Drag past the midpoint or set a side with ← / →. |
 | `confirm` | Save Feedback | Save and undo a bookmark. The button only changes local state. |
 | `layout` | Layout Shift | Switch between a grid and a list while keeping each item in place in the DOM. |
+| [`panel`](http://127.0.0.1:4311/#panel) | Spring Panel | Click the header or use Enter or Space. Tab to Trail notes to change the content height. Escape closes the panel and returns focus to its header. |
 
 Press **Ctrl/Cmd + K** to search by ID, tag or localized title. Each example has a hash URL such as [#toggle](http://127.0.0.1:4311/#toggle). Replay triggers the next transition. Speed, elasticity, damping and color are shared across examples. The graph shows a spring step response over 0.94 seconds. Reduced motion settles transitions immediately and also follows the device preference.
 
@@ -53,7 +54,7 @@ Open **Code** to choose the file type and download or copy it. The split button 
 - Import the default export of a `.jsx` file in a React application with JSX support.
 - Import the `.vue` file in a Vue 3 application with single-file component support.
 
-React and Vue examples mount the same accessible DOM component into a shadow root and clean it up on unmount. They only import their respective framework. Use a current browser with Shadow DOM, Pointer Events, container units and CSS `color-mix()`. The workbench uses JSON import attributes. The demos use inline styles and scripts, so adapt them if your app enforces a strict content security policy.
+React and Vue examples mount the same accessible DOM component into a shadow root and clean it up on unmount. They only import their respective framework. Use a current browser with Shadow DOM, Pointer Events, container units and CSS `color-mix()`. Spring Panel also uses `ResizeObserver` and `inert`. The workbench uses JSON import attributes. The demos use inline styles and scripts, so adapt them if your app enforces a strict content security policy.
 
 ### Handle changes in your app
 
@@ -67,11 +68,16 @@ Pass a handler to the exported component to receive the new value directly.
 <DragSwitch @value-change="setEnabled" />
 ~~~
 
-The switch, expanding card and bookmark send booleans. The deck sends its zero-based card index. The layout control sends `grid` or `list`. Callbacks observe changes and leave interaction state inside each instance. The original bubbling `openmotion:change` event is also available on the host, with the same value in `event.detail.value`. Subscribe once per action.
+The switch, expanding card, bookmark and panel send booleans. The deck sends its zero-based card index. The layout control sends `grid` or `list`. Callbacks observe changes and leave interaction state inside each instance. The original bubbling `openmotion:change` event is also available on the host, with the same value in `event.detail.value`. Subscribe once per action.
+
+### Adapt Spring Panel
+
+Replace the sample itinerary inside `.content` with your own markup. Keep the inner wrapper so the panel can measure changes as text wraps or items arrive. The outer button starts collapsed and emits `true` on opening and `false` on closing. Reversing the spring starts from the visible height. Resizing and opening the nested notes leave the outer state unchanged.
 
 ### Generate a file or embed the runtime
 
 ```sh
+node scripts/export.mjs panel html '{"color":"#7658eb","bounce":55}' > SpringPanel.html
 node scripts/export.mjs toggle react '{"language":"es","color":"#6454eb"}' > DragSwitch.jsx
 node scripts/export.mjs expand vue '{"speed":0.85}' > SharedExpand.vue
 node scripts/export.mjs swipe html '{"language":"zh-Hant"}' > SwipeStack.html
@@ -98,13 +104,13 @@ npm run build
 npm run preview
 ```
 
-The build emits a static site and 15 English examples in `dist/examples/`. Preview uses the same port as development, so stop the dev server first or change `PORT`. Deploy the contents of `dist/` with standard JavaScript and JSON MIME types.
+The build emits a static site and 18 English examples in `dist/examples/`. Preview uses the same port as development, so stop the dev server first or change `PORT`. Deploy the contents of `dist/` with standard JavaScript and JSON MIME types.
 
 ```sh
 npm run test:browser
 ```
 
-The browser suite builds the site, runs it on an isolated port and launches a fresh headless Chrome session. It checks language detection, narrow screens, gestures, keyboard input, copy payloads, downloads and reduced motion. It also mounts all 90 combinations of component, format and language with the real React and Vue compilers. Clipboard writes are intercepted. If you do not have Google Chrome, run `npx playwright install chromium` and set `OM_BROWSER=chromium` for the browser test.
+The browser suite builds the site, runs it on an isolated port and launches a fresh headless Chrome session. It checks language detection, narrow screens, gestures, keyboard input, copy payloads, downloads and reduced motion. It also mounts all 108 combinations of component, format and language with the real React and Vue compilers. Clipboard writes are intercepted. If you do not have Google Chrome, run `npx playwright install chromium` and set `OM_BROWSER=chromium` for the browser test.
 
 ## Contribute
 

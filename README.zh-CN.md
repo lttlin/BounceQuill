@@ -4,7 +4,7 @@
 
 [English](README.md) · [机器可读索引](src/catalog.json) · [AI 接入指南](docs/AI.md)
 
-在浏览器中调节弹簧参数，亲手试用交互，再把效果复制为独立 HTML、React 组件或 Vue 单文件组件。v0.1 收录五个原创示例，共用一套 JavaScript 弹簧实现。工作台与 HTML 示例无需 CDN、密钥或后端服务。
+在浏览器中调节弹簧参数，亲手试用交互，再把效果复制为独立 HTML、React 组件或 Vue 单文件组件。六个原创示例共用一套 JavaScript 弹簧实现。工作台与 HTML 示例无需 CDN、密钥或后端服务。
 
 ![OpenMotion 中文工作台中，滑动卡片堆正在预览内华达山脉，右侧可调整速度、弹性和阻尼](docs/workbench.zh-CN.png)
 
@@ -19,7 +19,7 @@ npm run dev
 
 打开 [127.0.0.1:4311](http://127.0.0.1:4311/)。服务仅监听本机，可用环境变量 `PORT` 修改端口。仅体验工作台时，直接运行 `node scripts/serve.mjs` 即可，无需安装开发依赖。工作台通过 HTTP 加载模块和 JSON 文件。
 
-## 体验五种交互
+## 体验六种交互
 
 | ID | 示例 | 操作 |
 | --- | --- | --- |
@@ -28,6 +28,7 @@ npm run dev
 | `toggle` | 拖拽开关 | 滑块松开后吸附到最近的一侧，也可用 ← / → 指定状态。 |
 | `confirm` | 收藏确认 | 点击收藏或撤销，以对勾和彩色纸屑反馈。仅修改当前示例状态。 |
 | `layout` | 布局切换 | 在网格和列表间切换，保持同一组 DOM 元素。 |
+| [`panel`](http://127.0.0.1:4311/#panel) | 弹簧折叠面板 | 点击标题、按回车或空格切换开合。按 Tab 移至路线备注，展开后观察高度变化。按 Esc 收起面板并将焦点移回标题。 |
 
 按 **Ctrl/Cmd + K** 搜索 ID、标签或六种语言的标题。每个组件都支持独立链接，例如 [#toggle](http://127.0.0.1:4311/#toggle)。点击重播会触发下一次过渡。速度、弹性、阻尼和配色在切换组件时保留。曲线展示 0.94 秒内的弹簧单位阶跃响应。开启减少动态效果后，过渡直接到达终点。系统已启用此偏好时会自动生效。
 
@@ -53,7 +54,7 @@ npm run dev
 - `.jsx` 可默认导入支持 JSX 的 React 项目。
 - `.vue` 可导入支持单文件组件的 Vue 3 项目。
 
-React 和 Vue 示例在挂载时创建 Shadow DOM，卸载时清理监听器和动画，仅需对应框架。浏览器需支持 Shadow DOM、Pointer Events、容器单位和 CSS `color-mix()`。工作台还会使用 JSON 导入属性。若项目采用严格的内容安全策略，需要适配示例中的内联样式和脚本。
+React 和 Vue 示例在挂载时创建 Shadow DOM，卸载时清理监听器和动画，仅需对应框架。浏览器需支持 Shadow DOM、Pointer Events、容器单位和 CSS `color-mix()`。弹簧折叠面板还会使用 `ResizeObserver` 和 `inert`。工作台使用 JSON 导入属性。若项目采用严格的内容安全策略，需要适配示例中的内联样式和脚本。
 
 ### 在应用中接收交互结果
 
@@ -67,11 +68,16 @@ React 组件可通过 `onValueChange` 接收新值，Vue 组件监听 `value-cha
 <DragSwitch @value-change="setEnabled" />
 ~~~
 
-开关、展开卡片和收藏返回布尔值，滑动卡片堆返回从 0 开始的卡片编号，布局切换返回 `grid` 或 `list`。组件内部管理交互状态。原有的 `openmotion:change` 冒泡事件仍然可用，`event.detail.value` 包含同一个值。每个业务动作选一种监听方式即可。
+开关、展开卡片、收藏和折叠面板返回布尔值，滑动卡片堆返回从 0 开始的卡片编号，布局切换返回 `grid` 或 `list`。组件内部管理交互状态。原有的 `openmotion:change` 冒泡事件仍然可用，`event.detail.value` 包含同一个值。每个业务动作选一种监听方式即可。
+
+### 复用弹簧折叠面板
+
+保留 `.content` 容器，把其中的行程替换为自己的内容。文字换行或新增条目时，面板会重新测量高度。外层面板默认收起，展开时返回 `true`，收起时返回 `false`。连续点击会从当前可见高度反向过渡。调整内容高度或切换内部备注不会触发外层回调。
 
 ### 命令行导出
 
 ```sh
+node scripts/export.mjs panel html '{"language":"zh-Hans","color":"#7658eb","bounce":55}' > SpringPanel.html
 node scripts/export.mjs toggle react '{"language":"zh-Hans","color":"#6454eb"}' > DragSwitch.jsx
 node scripts/export.mjs expand vue '{"language":"zh-Hant","speed":0.85}' > SharedExpand.vue
 node scripts/export.mjs swipe html '{"language":"ja"}' > SwipeStack.html
@@ -98,13 +104,13 @@ npm run build
 npm run preview
 ```
 
-构建会生成静态站点和 `dist/examples/` 下的 15 份英文示例。预览默认与开发服务器使用同一端口，可先停止开发服务或改变 `PORT`。部署时发布整个 `dist/`，并保证服务器用正确的 MIME 类型返回 JavaScript 和 JSON 文件。
+构建会生成静态站点和 `dist/examples/` 下的 18 份英文示例。预览默认与开发服务器使用同一端口，可先停止开发服务或改变 `PORT`。部署时发布整个 `dist/`，并保证服务器用正确的 MIME 类型返回 JavaScript 和 JSON 文件。
 
 ```sh
 npm run test:browser
 ```
 
-浏览器测试会重新构建站点，使用独立端口和全新的无头 Chrome 会话，验证自动选语、刷新记忆、小屏布局、鼠标与触屏手势、键盘、复制内容、下载文件和减少动态效果。测试还会编译并挂载 5 个组件 × 3 种格式 × 6 种语言的 90 个示例。复制测试会拦截写入，保护本机剪贴板。未安装 Google Chrome 时，可运行 `npx playwright install chromium`，再将浏览器测试的环境变量 `OM_BROWSER` 设为 `chromium`。
+浏览器测试会重新构建站点，使用独立端口和全新的无头 Chrome 会话，验证自动选语、刷新记忆、小屏布局、鼠标与触屏手势、键盘、复制内容、下载文件和减少动态效果。测试还会编译并挂载 6 个组件 × 3 种格式 × 6 种语言的 108 个示例。复制测试会拦截写入，保护本机剪贴板。未安装 Google Chrome 时，可运行 `npx playwright install chromium`，再将浏览器测试的环境变量 `OM_BROWSER` 设为 `chromium`。
 
 ## 贡献新组件
 

@@ -60,6 +60,9 @@
   "layoutTitle": "Layout Shift",
   "layoutDescription": "Rearrange the same items between a grid and a list.",
   "layoutHint": "Choose Grid or List",
+  "panelTitle": "Spring Panel",
+  "panelDescription": "Open the itinerary and toggle the notes to see the panel resize.",
+  "panelHint": "Click, Enter or Space · Esc to close",
   "swipe.sierra": "Sierra Nevada",
   "swipe.ca": "California, USA",
   "swipe.dolomites": "Dolomites",
@@ -80,5 +83,12 @@
   "layout.bloom": "Bloom",
   "layout.wave": "Wave",
   "layout.grid": "Grid",
-  "layout.list": "List"
+  "layout.list": "List",
+  "panel.title": "Lakeside loop",
+  "panel.stats": "4.8 km · 1 h 30 min",
+  "panel.start": "Pinewood trailhead",
+  "panel.lookout": "Lake lookout",
+  "panel.finish": "Old footbridge",
+  "panel.notes": "Trail notes",
+  "panel.note": "Just past the pines, a short spur leads to a wooden bench overlooking the lake."
 }

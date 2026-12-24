@@ -60,6 +60,9 @@
   "layoutTitle": "레이아웃 전환",
   "layoutDescription": "같은 항목을 그리드와 목록 사이에서 부드럽게 재배치합니다.",
   "layoutHint": "그리드 또는 목록 선택",
+  "panelTitle": "스프링 접이식 패널",
+  "panelDescription": "일정을 펼치고 경로 메모를 열거나 닫아 패널 높이가 바뀌는 모습을 확인하세요.",
+  "panelHint": "클릭, Enter 또는 스페이스로 전환 · Esc로 닫기",
   "swipe.sierra": "시에라네바다",
   "swipe.ca": "미국 캘리포니아주",
   "swipe.dolomites": "돌로미티",
@@ -80,5 +83,12 @@
   "layout.bloom": "개화",
   "layout.wave": "파도",
   "layout.grid": "그리드",
-  "layout.list": "목록"
+  "layout.list": "목록",
+  "panel.title": "호수 둘레길",
+  "panel.stats": "4.8km · 1시간 30분",
+  "panel.start": "소나무 숲 입구",
+  "panel.lookout": "호숫가 전망대",
+  "panel.finish": "오래된 나무다리",
+  "panel.notes": "경로 메모",
+  "panel.note": "소나무 숲을 지나 샛길로 조금 더 가면 호수가 내려다보이는 나무 벤치가 있어요."
 }

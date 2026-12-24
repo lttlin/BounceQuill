@@ -82,7 +82,7 @@ function buildShell() {
               ${tool('fullscreen', 'full', t('full'))}
             </div>
             <div id="canvas">
-              <div id="motion"></div>
+              <div id="motion" data-om-preview></div>
               <span id="hint"></span>
             </div>
             <div id="source" hidden>

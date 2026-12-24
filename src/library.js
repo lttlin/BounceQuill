@@ -7,9 +7,10 @@ import { expand } from './effects/expand.js'
 import { toggle } from './effects/toggle.js'
 import { confirmAction } from './effects/confirm.js'
 import { layout } from './effects/layout.js'
+import { panel } from './effects/panel.js'
 
 export { catalog, response }
-const effects = { swipe, expand, toggle, confirm: confirmAction, layout }
+const effects = { swipe, expand, toggle, confirm: confirmAction, layout, panel }
 
 function definition(id) {
   const entry = catalog.components.find(item => item.id === id)
@@ -87,7 +88,7 @@ SOFTWARE.
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${name}</title>
 <body style="margin:0;display:grid;place-items:center;min-height:100svh;overflow-x:clip">
-<div></div>
+<div data-om-preview></div>
 <script>
 // ${credit}
 {

@@ -1,5 +1,7 @@
 # OpenMotion
 
+**[Live demo ↗](https://lttlin.github.io/OpenMotion/)** · [Quick guide](https://lttlin.github.io/tools/openmotion/) · [All tools](https://lttlin.github.io/)
+
 [简体中文](README.zh-CN.md) · [Component index](src/catalog.json) · [Guide for AI assistants](docs/AI.md)
 
 Tune a spring in the browser, try it with a pointer or keyboard, then copy a working HTML file, React component or Vue single-file component. The five examples in v0.1 use original illustrations and a shared JavaScript spring implementation. The workbench and its HTML exports run without CDNs, API keys or a backend.

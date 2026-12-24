@@ -1,5 +1,7 @@
 # OpenMotion
 
+**[在线试用 ↗](https://lttlin.github.io/OpenMotion/)** · [上手示例](https://lttlin.github.io/zh/tools/openmotion/) · [全部工具](https://lttlin.github.io/zh/)
+
 [English](README.md) · [机器可读索引](src/catalog.json) · [AI 接入指南](docs/AI.md)
 
 在浏览器中调节弹簧参数，亲手试用交互，再把效果复制为独立 HTML、React 组件或 Vue 单文件组件。v0.1 收录五个原创示例，共用一套 JavaScript 弹簧实现。工作台与 HTML 示例无需 CDN、密钥或后端服务。

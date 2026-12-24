@@ -90,6 +90,8 @@ npm run test:browser
 
 ## 贡献新组件
 
+构建和预览共用 [scripts/files.mjs](scripts/files.mjs) 中的文件清单。动效和翻译文件路径由目录索引生成，其他需要公开的新资源应明确加入清单。
+
 在 `src/effects/` 中新增自包含的动效函数，在 `src/library.js` 与 `src/catalog.json` 注册，补齐六份翻译和 `tests/browser.mjs` 中的交互检查。导出器会读取预览使用的函数源码，请保留生成模块的未压缩版本。
 
 [MIT 许可证](LICENSE) © 2026 OpenMotion contributors

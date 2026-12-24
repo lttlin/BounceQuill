@@ -90,6 +90,8 @@ The browser suite builds the site, runs it on an isolated port and launches a fr
 
 ## Contribute
 
+The static build and preview use the same list in [scripts/files.mjs](scripts/files.mjs). Catalog entries supply the effect and translation paths. Register any new public assets explicitly.
+
 Add a self-contained effect in `src/effects/`, register it in `src/library.js` and `src/catalog.json` and supply all six translations. Extend the interaction checks in `tests/browser.mjs`. Keep generator modules unminified because exports reuse the source of the same functions that run in the preview.
 
 [MIT](LICENSE) © 2026 OpenMotion contributors

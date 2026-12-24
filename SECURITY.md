@@ -2,6 +2,8 @@
 
 OpenMotion requires no API keys to run locally. Keep secrets outside the project directory. Anything placed in browser code, public assets or a client build may be visible to others.
 
+The build and local preview read only declared files. Keep the asset list in `scripts/files.mjs` free of local configuration, test recordings and private notes.
+
 Share the interaction name, spring settings, export format and a minimal example. Check copied source for private assets or application data before posting it.
 
 ## Reporting a problem
@@ -11,6 +13,8 @@ For sensitive findings, use **Security → Report a vulnerability** if available
 ## 安全与隐私
 
 OpenMotion 在本地运行无需 API 密钥。请把密钥保存在项目目录以外。浏览器代码、公开素材和前端构建文件中的信息可能对他人可见。
+
+构建和本机预览只读取指定文件。请勿把本机配置、测试录像和私人笔记加入 `scripts/files.mjs` 的文件清单。
 
 请提供交互名称、弹簧参数、导出格式和最小示例。公开代码前请核对其中是否包含内部素材或应用数据。
 

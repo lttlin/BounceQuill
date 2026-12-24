@@ -1,5 +1,6 @@
 import { languages, languageFor, translate } from './i18n.js'
 import { catalog, createMotion, generate, response } from './library.js'
+import { presetCode, readPreset } from './preset.js'
 import { icon } from './icons.js'
 
 const $ = selector => document.querySelector(selector)
@@ -13,7 +14,6 @@ const names = { html: '.html', react: '.jsx', vue: '.vue' }
 const motionQuery = matchMedia('(prefers-reduced-motion: reduce)')
 let selected, instance, format = 'html', coding = false, toastTimer
 const palettes = ['#ff6845', '#f4ab2a', '#1baf89', '#418afb', '#7658eb', '#f05899']
-const getComponent = () => catalog.components.find(item => item.id === location.hash.slice(1)) || catalog.components[0]
 function tool(id, glyph, title) {
   return `<button id="${id}" class="tool" aria-label="${title}" title="${title}">${icon(glyph)}</button>`
 }
@@ -61,7 +61,9 @@ function buildShell() {
             <button id="copy" aria-label="${t('copy')}">${icon('copy', 16)}${t('copy')}</button>
             <button id="choose" aria-expanded="false" aria-controls="options" aria-label="${t('format')}">${icon('down', 15)}</button>
             <div id="options" hidden>${Object.entries(formats).map(([key, title]) =>
-              `<button data-copy="${key}">${t('copyFormat').replace('{format}', title)}${icon('copy', 15)}</button>`).join('')}</div>
+              `<button data-copy="${key}">${t('copyFormat').replace('{format}', title)}${icon('copy', 15)}</button>`).join('')}
+              <button id="share" aria-haspopup="dialog">${t('share')}${icon('link', 16)}</button>
+            </div>
           </div>
         </div>
         <div class="editor">
@@ -138,7 +140,15 @@ function search() {
 }
 
 function select() {
-  selected = getComponent()
+  const preset = readPreset(location.hash)
+  const id = preset?.id ?? location.hash.slice(1).split('?')[0]
+  selected = catalog.components.find(item => item.id === id) ?? catalog.components[0]
+  if (preset) {
+    Object.assign(params, preset.values)
+    syncControls()
+  } else if (location.hash.includes('?')) {
+    message(text('badPreset'))
+  }
   instance?.destroy()
   instance = createMotion($('#motion'), selected.id, params)
   $('h1').textContent = text(selected.title)
@@ -172,9 +182,18 @@ function syncControls() {
   if (coding && selected) showCode()
 }
 
-function update(changes) {
+function bookmark() {
+  if (!readPreset(location.hash)) return
+  const code = presetCode(selected.id, params)
+  if (location.hash !== code) {
+    try { history.replaceState(null, '', code) } catch { /* Embedded contexts may restrict history. */ }
+  }
+}
+
+function update(changes, commit = true) {
   Object.assign(params, changes)
   instance.configure(changes)
+  if (commit) bookmark()
   syncControls()
 }
 
@@ -218,6 +237,63 @@ async function copy(key) {
   }
 }
 
+function share() {
+  menu(false)
+  $('#choose').focus()
+  const modal = $('#help')
+  modal.innerHTML = `${tool('close', 'close', text('close'))}
+    <h3 id="help-title">${text('share')}</h3>
+    <p id="preset-tip">${text('presetTip')}</p>
+    <textarea id="preset-value" rows="4" maxlength="160" aria-labelledby="help-title"
+      aria-describedby="preset-tip preset-status" spellcheck="false" autocomplete="off" dir="ltr"></textarea>
+    <div id="preset-status" role="status"></div>
+    <div class="preset-actions">
+      <button id="apply-preset">${text('applyPreset')}</button>
+      <button id="copy-preset">${icon('copy', 15)}${text('copyPreset')}</button>
+    </div>`
+  const input = $('#preset-value')
+  const status = $('#preset-status')
+  input.value = presetCode(selected.id, params)
+  input.oninput = () => {
+    status.textContent = ''
+    input.removeAttribute('aria-invalid')
+  }
+  function normalized() {
+    const preset = readPreset(input.value.trim())
+    if (preset) return presetCode(preset.id, preset.values)
+    input.setAttribute('aria-invalid', 'true')
+    status.textContent = text('badPreset')
+    input.focus()
+  }
+  $('#apply-preset').onclick = () => {
+    const code = normalized()
+    if (!code) return
+    modal.close()
+    if (location.hash === code) select()
+    else location.hash = code
+  }
+  $('#copy-preset').onclick = async () => {
+    const code = normalized()
+    if (!code) return
+    input.value = code
+    try {
+      await navigator.clipboard.writeText(code)
+      status.textContent = text('presetCopied')
+    } catch {
+      input.focus()
+      input.select()
+      status.textContent = text('presetFallback')
+    }
+  }
+  $('#close').onclick = () => modal.close()
+  modal.onclose = () => {
+    input.value = ''
+    modal.onclose = null
+  }
+  modal.showModal()
+  input.select()
+}
+
 function help(ai) {
   const modal = $('#help')
   const filename = selected.name + names[format]
@@ -225,7 +301,7 @@ function help(ai) {
     <h3 id="help-title">${text(ai ? 'ai' : 'guide')}</h3>` + (ai
     ? `<p>${text('aiHelp')}</p><pre>node scripts/export.mjs ${selected.id} ${format} '${JSON.stringify(params)}' &gt; ${filename}</pre>
        <a target="_blank" rel="noreferrer" href="./docs/AI.md">AI.md ${icon('upRight',14)}</a>`
-    : ['intro', 'tune', 'export'].map(key => `<p>${text(key)}</p>`).join(''))
+    : ['intro', 'tune', 'export', 'presetTip'].map(key => `<p>${text(key)}</p>`).join(''))
   $('#close').onclick = () => modal.close()
   modal.showModal()
 }
@@ -278,14 +354,19 @@ function bind() {
   $('#ai').onclick = () => help(true)
   $('#reset').onclick = () => update({ ...catalog.defaults, language: params.language })
   $('#reduce').onchange = e => update({ reduce: e.target.checked })
-  $('#color').oninput = e => update({ color: e.target.value })
+  $('#color').oninput = e => update({ color: e.target.value }, false)
+  $('#color').onchange = bookmark
   for (const b of all('[data-color]')) b.onclick = () => update({ color: b.dataset.color })
-  for (const input of all('.ranges input')) input.oninput = () => update({ [input.id]: Number(input.value) })
+  for (const input of all('.ranges input')) {
+    input.oninput = () => update({ [input.id]: Number(input.value) }, false)
+    input.onchange = bookmark
+  }
   $('#code').onclick = () => view(true)
   $('#preview').onclick = () => view(false)
   $('#fullscreen').onclick = fullscreen
   $('#replay').onclick = () => instance.replay()
   $('#copy').onclick = () => copy(format)
+  $('#share').onclick = share
   $('#choose').onclick = () => menu($('#options').hidden)
   for (const b of all('[data-copy]')) b.onclick = () => {
     menu(false)

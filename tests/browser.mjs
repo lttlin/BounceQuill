@@ -136,6 +136,11 @@ async function localeTests() {
         }
         await p.locator('#motion ' + control(id)).tap()
       }
+      await p.tap('#choose')
+      await p.tap('#share')
+      assert.equal(await p.locator('#help-title').textContent(), translate(language, 'share'))
+      assert.ok(await p.locator('#help').evaluate(el => el.scrollWidth <= el.clientWidth))
+      await p.tap('#close')
       await p.goto(url + '/#swipe')
       await p.locator('.deck').waitFor()
     }
@@ -175,6 +180,51 @@ async function drag(page, target, delta) {
   await page.mouse.down()
   await page.mouse.move(x + width/2 + delta, y + height/2, { steps: 6 })
   await page.mouse.up()
+}
+
+async function sharing() {
+  const p = watch(await browser.newPage({ locale:'ja-JP', reducedMotion:'reduce' }))
+  await p.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async value => {
+      if (window.denyCopy) throw new Error('Denied')
+      window.clip = value
+    } } })
+  })
+  const open = async () => { await p.click('#choose'); await p.click('#share') }
+  const preset = '#toggle?v=1&speed=1.15&bounce=60&damping=18&color=7658eb&reduce=0'
+  await p.goto(url + '/?ref=example#expand')
+  await open()
+  await p.click('#copy-preset')
+  const shared = await p.evaluate(() => window.clip)
+  assert.match(shared, /^#expand\?v=1&speed=1&/)
+  assert.doesNotMatch(shared, /ref=|example|language|127\.0\.0\.1/)
+  await p.fill('#preset-value', preset + '&extra=1')
+  await p.click('#apply-preset')
+  assert.equal(await p.locator('#preset-value').getAttribute('aria-invalid'), 'true')
+  assert.equal(await p.locator('#preset-status').textContent(), translate('ja','badPreset'))
+  await p.fill('#preset-value', preset)
+  await p.evaluate(() => { window.denyCopy = true })
+  await p.click('#copy-preset')
+  assert.equal(await p.locator('#preset-status').textContent(), translate('ja', 'presetFallback'))
+  assert.equal(await p.locator('#preset-value').evaluate(el => el.selectionEnd - el.selectionStart), preset.length)
+  await p.click('#apply-preset')
+  await p.waitForFunction(() => document.querySelector('#speed').value === '1.15')
+  assert.equal(await p.locator('#color').inputValue(), '#7658eb')
+  assert.ok(await p.locator('#reduce').isDisabled())
+  assert.ok(await p.locator('#reduce').isChecked())
+  assert.equal(await p.locator('html').getAttribute('lang'), 'ja')
+  await p.locator('#damping').press('ArrowRight')
+  assert.ok(p.url().endsWith(preset.replace('damping=18','damping=19')))
+  await p.reload()
+  await p.locator('#motion button').waitFor()
+  assert.equal(await p.locator('#damping').inputValue(), '19')
+  await p.selectOption('#language', 'es')
+  await p.click('#code')
+  assert.equal(await p.locator('code').textContent(), generate('toggle','html',{
+    language:'es', speed:1.15, bounce:60, damping:19, color:'#7658eb', reduce:false
+  }))
+  await p.close()
+  console.log('Preset export, validation, clipboard fallback, reload and local preferences passed')
 }
 
 async function workbench() {
@@ -251,6 +301,7 @@ async function workbench() {
 
 try {
   await workbench()
+  await sharing()
   await touchGestures()
   await localeTests()
   await exportsMatrix()

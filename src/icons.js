@@ -1,4 +1,5 @@
 const paths = {
+  link: '<path d="M10 14l4-4m-6 1-2 2a4.2 4.2 0 0 0 6 6l2-2m-4-10 2-2a4.2 4.2 0 0 1 6 6l-2 2"/>',
   stack: '<rect x="8" y="4" width="12" height="16" rx="2.5" transform="rotate(10 14 12)"/><path d="m4 18-2-12q0-2 2-2l2-.5"/>',
   expand: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M13 7h4v4m0-4-5 5M7 14v3h3"/>',
   switch: '<rect x="2" y="6" width="20" height="12" rx="6"/><circle cx="15.5" cy="12" r="3" fill="currentColor" stroke="none"/>',

@@ -31,6 +31,16 @@ Press **Ctrl/Cmd + K** to search by ID, tag or localized title. Each example has
 
 The language menu supports English, 简体中文, 繁體中文, 日本語, 한국어 and Español. A manual choice is saved in local storage. Otherwise the workbench tries each browser language in order, including Chinese script and region variants. English is the fallback. Translation files live in [src/locales](src/locales).
 
+## Share a preset
+
+Open the arrow next to **Copy code** and choose **Share preset**. Copy the fragment below or paste a new one and choose **Apply**. The fragment also works after the address of any running OpenMotion workbench. Change a setting to update an opened preset in your address bar, then bookmark it.
+
+~~~text
+#toggle?v=1&speed=1.15&bounce=60&damping=18&color=7658eb&reduce=0
+~~~
+
+The fragment includes just the component ID, speed, elasticity, damping, color and reduced-motion switch. No host, path, page query or language is copied. The recipient keeps their language and system motion preferences. Unknown components, extra fields and values outside the controls are rejected.
+
 ## Take the code with you
 
 Open **Code** to choose the file type and download or copy it. The split button can also copy any format directly. Exports include the selected settings, language, artwork when needed, and MIT notice. Each starts in its initial state.

@@ -1,6 +1,7 @@
 {
   "language": "简体中文",
   "chooseLanguage": "语言",
+  "autoLanguage": "跟随浏览器",
   "browse": "浏览组件",
   "guide": "指南",
   "theme": "切换主题",

@@ -1,6 +1,7 @@
 {
   "language": "Español",
   "chooseLanguage": "Idioma",
+  "autoLanguage": "Usar idioma del navegador",
   "browse": "Ver componentes",
   "guide": "Guía",
   "theme": "Cambiar tema",

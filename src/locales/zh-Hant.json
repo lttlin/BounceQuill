@@ -1,6 +1,7 @@
 {
   "language": "繁體中文",
   "chooseLanguage": "語言",
+  "autoLanguage": "跟隨瀏覽器",
   "browse": "瀏覽元件",
   "guide": "指南",
   "theme": "切換主題",

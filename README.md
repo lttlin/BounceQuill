@@ -31,6 +31,8 @@ Press **Ctrl/Cmd + K** to search by ID, tag or localized title. Each example has
 
 The language menu supports English, 简体中文, 繁體中文, 日本語, 한국어 and Español. A manual choice is saved in local storage. Otherwise the workbench tries each browser language in order, including Chinese script and region variants. English is the fallback. Translation files live in [src/locales](src/locales).
 
+Select **Follow browser** to clear just the language preference. Changes to the browser language then apply to the workbench and the exported labels, with your motion settings preserved.
+
 ## Share a preset
 
 Open the arrow next to **Copy code** and choose **Share preset**. Copy the fragment below or paste a new one and choose **Apply**. The fragment also works after the address of any running OpenMotion workbench. Change a setting to update an opened preset in your address bar, then bookmark it.

@@ -1,6 +1,7 @@
 {
   "language": "English",
   "chooseLanguage": "Language",
+  "autoLanguage": "Follow browser",
   "browse": "Browse components",
   "guide": "Guide",
   "theme": "Toggle theme",

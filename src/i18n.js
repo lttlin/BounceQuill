@@ -8,10 +8,11 @@ import es from './locales/es.json' with { type: 'json' }
 export const dictionaries = { en, 'zh-Hans': hans, 'zh-Hant': hant, ja, ko, es }
 export const languages = Object.keys(dictionaries)
 
-export function languageFor(saved, preferences) {
+export function languageFor(saved, preferences = [], fallback = '') {
   if (languages.includes(saved)) return saved
-  for (const preference of preferences) {
-    const [code, ...parts] = preference.toLowerCase().replaceAll('_', '-').split('-')
+  for (const preference of [...preferences, fallback]) {
+    if (typeof preference !== 'string') continue
+    const [code, ...parts] = preference.trim().toLowerCase().replaceAll('_', '-').split('-')
     if (code === 'zh') {
       if (parts.includes('hans')) return 'zh-Hans'
       if (parts.some(p => ['hant', 'tw', 'hk', 'mo'].includes(p))) return 'zh-Hant'

@@ -1,6 +1,7 @@
 {
   "language": "日本語",
   "chooseLanguage": "言語",
+  "autoLanguage": "ブラウザーに合わせる",
   "browse": "コンポーネント一覧",
   "guide": "ガイド",
   "theme": "テーマを切り替え",

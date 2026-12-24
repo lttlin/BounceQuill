@@ -7,7 +7,9 @@ const $ = selector => document.querySelector(selector)
 const all = selector => [...document.querySelectorAll(selector)]
 let preference
 try { preference = localStorage.getItem('omLanguage') } catch {}
-const params = { ...catalog.defaults, language: languageFor(preference, navigator.languages) }
+if (!languages.includes(preference)) preference = 'auto'
+const currentLanguage = () => languageFor(preference, navigator.languages, navigator.language)
+const params = { ...catalog.defaults, language: currentLanguage() }
 const text = key => translate(params.language, key)
 const formats = { html: 'HTML', react: 'React', vue: 'Vue' }
 const names = { html: '.html', react: '.jsx', vue: '.vue' }
@@ -20,6 +22,7 @@ function tool(id, glyph, title) {
 
 function buildShell() {
   const t = text
+  const query = $('#search')?.value ?? ''
   document.documentElement.lang = params.language
   $('#app').innerHTML = `
     <header>
@@ -29,7 +32,8 @@ function buildShell() {
       <nav>
         <button id="guide" aria-label="${t('guide')}">${icon('book')}${t('guide')}</button>
         <label class="language">${icon('world')}${t('language')}<select id="language" aria-label="${t('chooseLanguage')}">
-          ${languages.map(lang => `<option lang="${lang}" value="${lang}" ${params.language === lang ? 'selected' : ''}>${translate(lang, 'language')}</option>`).join('')}
+          <option value="auto">${t('autoLanguage')}</option>
+          ${languages.map(lang => `<option lang="${lang}" value="${lang}">${translate(lang, 'language')}</option>`).join('')}
         </select></label>
         ${tool('theme', document.body.dataset.theme === 'dark' ? 'sun' : 'moon', t('theme'))}
         <span class="divider"></span>
@@ -125,6 +129,8 @@ function buildShell() {
     <dialog id="help" aria-labelledby="help-title"></dialog>
     <dialog id="drawer" aria-label="${t('browse')}"></dialog>
     <div id="toast" role="status"></div>`
+  $('#search').value = query
+  $('#language').value = preference
   bind()
   syncControls()
   select()
@@ -340,9 +346,12 @@ function bind() {
     if (event.key === 'Enter') $('#list a')?.click()
   }
   $('#language').onchange = event => {
-    params.language = event.target.value
-    try { localStorage.setItem('omLanguage', params.language) } catch {}
-    buildShell()
+    preference = event.target.value
+    try {
+      if (preference === 'auto') localStorage.removeItem('omLanguage')
+      else localStorage.setItem('omLanguage', preference)
+    } catch { /* Language changes still work in a private session. */ }
+    refreshLanguage()
     $('#language').focus()
   }
   $('#theme').onclick = () => {
@@ -401,6 +410,13 @@ document.addEventListener('keydown', event => {
     browse()
   }
 })
+function refreshLanguage() {
+  const next = currentLanguage()
+  if (next === params.language) return
+  params.language = next
+  buildShell()
+}
+window.addEventListener('languagechange', refreshLanguage)
 window.addEventListener('hashchange', select)
 motionQuery.addEventListener('change', syncControls)
 buildShell()

@@ -108,6 +108,7 @@ async function localeTests() {
     await p.goto(url)
     assert.equal(await p.locator('html').getAttribute('lang'), wanted)
     assert.equal(await p.locator('h1').innerText(), translate(wanted, 'swipeTitle'))
+    assert.equal(await p.inputValue('#language'), 'auto')
     assert.equal(await p.evaluate(() => localStorage.getItem('omLanguage')), null)
     await p.close()
   }
@@ -222,6 +223,12 @@ async function sharing() {
   await p.click('#code')
   assert.equal(await p.locator('code').textContent(), generate('toggle','html',{
     language:'es', speed:1.15, bounce:60, damping:19, color:'#7658eb', reduce:false
+  }))
+  await p.selectOption('#language', 'auto')
+  assert.equal(await p.locator('html').getAttribute('lang'), 'ja')
+  assert.equal(await p.evaluate(() => localStorage.getItem('omLanguage')), null)
+  assert.equal(await p.locator('code').textContent(), generate('toggle','html',{
+    language:'ja', speed:1.15, bounce:60, damping:19, color:'#7658eb', reduce:false
   }))
   await p.close()
   console.log('Preset export, validation, clipboard fallback, reload and local preferences passed')

@@ -30,6 +30,7 @@ await writeFile('DragSwitch.jsx', source, { flag: 'wx' })
 - `instance.replay()` invokes the next action. `instance.configure({ speed, bounce, damping, color, reduce })` can update a subset of settings. A new language needs a fresh mount. Call `instance.destroy()` before reusing or removing the host.
 - `speed` scales elapsed time, `bounce` increases spring stiffness, and `damping` controls decay. Pass a six-digit CSS hex color. `reduce: true` skips interpolation. System reduced motion always takes precedence.
 - React exports are client components using a ref and effect. Vue exports use `<script setup>`. Both wrap the same DOM implementation and manage teardown. Only HTML exports run by themselves in a browser.
+- Use `<DragSwitch onValueChange={setEnabled} />` in React or `<DragSwitch @value-change="setEnabled" />` in Vue. Both handlers receive the value directly. Use one event surface per action to avoid duplicate handling. The DOM event continues to bubble.
 - Treat illustration and translation files as trusted code. Avoid interpolating untrusted strings into the template markup.
 
 ## Verification

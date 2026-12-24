@@ -1,0 +1,19 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { generate } from '../src/library.js'
+
+test('CLI rejects invalid options without quoting input or writing partial output', () => {
+  const run = value => spawnSync(process.execPath, ['scripts/export.mjs','toggle','html',value], {encoding:'utf8'})
+  for (const input of ['draft-only-example', '{"draft-only-example":1}', 'null', 'false', '[]', '{"speed":-1}']) {
+    const result = run(input)
+    assert.equal(result.status, 1)
+    assert.equal(result.stdout, '')
+    assert.match(result.stderr, /Usage:/)
+    assert.doesNotMatch(result.stderr, /draft-only|Unexpected token|SyntaxError/)
+  }
+  const result = run('{"language":"es"}')
+  assert.equal(result.status, 0)
+  assert.equal(result.stderr, '')
+  assert.equal(result.stdout, generate('toggle','html',{language:'es'}))
+})

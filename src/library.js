@@ -105,12 +105,19 @@ ${notice}
 // ${credit}
 import React, { useEffect, useRef } from 'react'
 
-export default function ${name}() {
+export default function ${name}({ onValueChange } = {}) {
   const host = useRef(null)
   useEffect(() => {
     const instance = mount(host.current, ${setup})
     return instance.destroy
   }, [])
+  useEffect(() => {
+    if (!onValueChange) return
+    const node = host.current
+    const notify = event => onValueChange(event.detail.value)
+    node.addEventListener('openmotion:change', notify)
+    return () => node.removeEventListener('openmotion:change', notify)
+  }, [onValueChange])
   return <div ref={host} />
 }
 
@@ -127,11 +134,17 @@ ${notice}
 import { onMounted, onBeforeUnmount, ref } from 'vue'
 
 const host = ref(null)
+const emit = defineEmits(['value-change'])
+const notify = event => emit('value-change', event.detail.value)
 let instance
 onMounted(() => {
   instance = mount(host.value, ${setup})
+  host.value.addEventListener('openmotion:change', notify)
 })
-onBeforeUnmount(() => instance?.destroy())
+onBeforeUnmount(() => {
+  host.value?.removeEventListener('openmotion:change', notify)
+  instance?.destroy()
+})
 
 ${source}
 

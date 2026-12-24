@@ -33,11 +33,12 @@ async function compiled(code, format, name) {
        import { createRoot } from 'react-dom/client'
        import Example from 'example'
        const root = createRoot(document.getElementById('root'))
-       root.render(<React.StrictMode><Example/></React.StrictMode>)
+       window.renderHandler = handler => root.render(<React.StrictMode><Example onValueChange={handler}/></React.StrictMode>)
+       window.renderHandler(v => window.delivered.push(v))
        window.cleanup = () => root.unmount()`
     : `import { createApp } from 'vue'
        import Example from 'example'
-       const app = createApp(Example)
+       const app = createApp(Example, {onValueChange: v => window.delivered.push(v)})
        app.mount('#root')
        window.cleanup = () => app.unmount()`
   const result = await build({
@@ -67,6 +68,7 @@ async function exportsMatrix() {
     for (const {id, name} of catalog.components) for (const format of catalog.formats) {
       const code = generate(id, format, { language, color: '#284bca', reduce: true, speed: 1.35 })
       await p.goto('about:blank')
+      await p.evaluate(() => { window.delivered = [] })
       if (format === 'html') await p.setContent(code)
       else {
         await p.setContent('<div id="root"></div>')
@@ -84,8 +86,24 @@ async function exportsMatrix() {
       await demo.locator(control(id)).click()
       assert.deepEqual(await p.evaluate(() => window.values), [expected[id]], [language, format, id].join('/'))
       if (format !== 'html') {
-        await p.evaluate(() => window.cleanup())
+        assert.deepEqual(await p.evaluate(() => window.delivered), [expected[id]])
+        if (format === 'react' && id === 'toggle') {
+          await p.evaluate(() => {
+            window.renderHandler(v => window.delivered.push({next:v}))
+            return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+          })
+          assert.equal(await demo.locator('button').getAttribute('aria-checked'), 'true')
+          await demo.locator('button').press('Space')
+          assert.deepEqual(await p.evaluate(() => window.delivered), [true,{next:false}])
+        }
+        const delivered = await p.evaluate(() => window.delivered)
+        await demo.evaluate(el => {
+          const host = el.getRootNode().host
+          window.cleanup()
+          host.dispatchEvent(new CustomEvent('openmotion:change', { detail: { value: 'late' } }))
+        })
         assert.equal(await demo.count(), 0)
+        assert.deepEqual(await p.evaluate(() => window.delivered), delivered)
       }
       count++
     }

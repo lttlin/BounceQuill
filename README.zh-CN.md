@@ -53,6 +53,20 @@ npm run dev
 
 React 和 Vue 示例在挂载时创建 Shadow DOM，卸载时清理监听器和动画，仅需对应框架。浏览器需支持 Shadow DOM、Pointer Events、容器单位和 CSS `color-mix()`。工作台还会使用 JSON 导入属性。若项目采用严格的内容安全策略，需要适配示例中的内联样式和脚本。
 
+### 在应用中接收交互结果
+
+React 组件可通过 `onValueChange` 接收新值，Vue 组件监听 `value-change` 即可。
+
+~~~jsx
+<DragSwitch onValueChange={setEnabled} />
+~~~
+
+~~~vue
+<DragSwitch @value-change="setEnabled" />
+~~~
+
+开关、展开卡片和收藏返回布尔值，滑动卡片堆返回从 0 开始的卡片编号，布局切换返回 `grid` 或 `list`。组件内部管理交互状态。原有的 `openmotion:change` 冒泡事件仍然可用，`event.detail.value` 包含同一个值。每个业务动作选一种监听方式即可。
+
 ### 命令行导出
 
 ```sh

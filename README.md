@@ -53,6 +53,20 @@ Open **Code** to choose the file type and download or copy it. The split button 
 
 React and Vue examples mount the same accessible DOM component into a shadow root and clean it up on unmount. They only import their respective framework. Use a current browser with Shadow DOM, Pointer Events, container units and CSS `color-mix()`. The workbench uses JSON import attributes. The demos use inline styles and scripts, so adapt them if your app enforces a strict content security policy.
 
+### Handle changes in your app
+
+Pass a handler to the exported component to receive the new value directly.
+
+~~~jsx
+<DragSwitch onValueChange={setEnabled} />
+~~~
+
+~~~vue
+<DragSwitch @value-change="setEnabled" />
+~~~
+
+The switch, expanding card and bookmark send booleans. The deck sends its zero-based card index. The layout control sends `grid` or `list`. Callbacks observe changes and leave interaction state inside each instance. The original bubbling `openmotion:change` event is also available on the host, with the same value in `event.detail.value`. Subscribe once per action.
+
 ### Generate a file or embed the runtime
 
 ```sh

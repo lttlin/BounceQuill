@@ -3,6 +3,11 @@
   "license": "MIT",
   "guide": "docs/AI.md",
   "generator": "src/library.js",
+  "events": {
+    "dom": "openmotion:change",
+    "react": "onValueChange",
+    "vue": "value-change"
+  },
   "formats": [
     "html",
     "react",

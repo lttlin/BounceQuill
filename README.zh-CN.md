@@ -4,7 +4,7 @@
 
 在浏览器中调节弹簧参数，亲手试用交互，再把效果复制为独立 HTML、React 组件或 Vue 单文件组件。v0.1 收录五个原创示例，共用一套 JavaScript 弹簧实现。工作台与 HTML 示例无需 CDN、密钥或后端服务。
 
-![OpenMotion 工作台中的卡片滑动、实时预览和弹簧参数](docs/workbench.png)
+![OpenMotion 中文工作台中，滑动卡片堆正在预览内华达山脉，右侧可调整速度、弹性和阻尼](docs/workbench.zh-CN.png)
 
 ## 本地运行
 

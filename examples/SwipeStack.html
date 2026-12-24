@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SwipeStack</title>
 <body style="margin:0;display:grid;place-items:center;min-height:100svh;overflow-x:clip">
-<div></div>
+<div data-om-preview></div>
 <script>
 // OpenMotion · MIT · OpenMotion contributors
 {
@@ -212,7 +212,7 @@ function mount(host, setup, options, labels, artwork) {
     })
   }
 
-  const replay = setup({ root, $, label, on, change, render, spring, drag, artwork, reduced })
+  const replay = setup({ root, $, label, on, change, render, spring, drag, artwork, reduced, signal: controller.signal })
   function settle() {
     if (reduced()) [...jobs].forEach(finish => finish())
   }

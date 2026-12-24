@@ -141,6 +141,28 @@
         "列表"
       ],
       "eventValue": "grid or list"
+    },
+    {
+      "id": "panel",
+      "name": "SpringPanel",
+      "icon": "panel",
+      "title": "panelTitle",
+      "description": "panelDescription",
+      "hint": "panelHint",
+      "tags": [
+        "accordion",
+        "collapse",
+        "collapsible",
+        "disclosure",
+        "expand",
+        "height",
+        "折叠",
+        "收合",
+        "アコーディオン",
+        "아코디언",
+        "acordeón"
+      ],
+      "eventValue": "expanded boolean"
     }
   ]
 }

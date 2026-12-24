@@ -100,7 +100,7 @@ export function mount(host, setup, options, labels, artwork) {
     })
   }
 
-  const replay = setup({ root, $, label, on, change, render, spring, drag, artwork, reduced })
+  const replay = setup({ root, $, label, on, change, render, spring, drag, artwork, reduced, signal: controller.signal })
   function settle() {
     if (reduced()) [...jobs].forEach(finish => finish())
   }

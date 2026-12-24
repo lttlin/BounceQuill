@@ -60,6 +60,9 @@
   "layoutTitle": "Cambio de vista",
   "layoutDescription": "Reorganiza los mismos elementos en cuadrícula o lista.",
   "layoutHint": "Elige cuadrícula o lista",
+  "panelTitle": "Panel desplegable",
+  "panelDescription": "Abre el itinerario y alterna las notas para ver cómo se ajusta la altura.",
+  "panelHint": "Clic, Intro o Espacio · Esc para cerrar",
   "swipe.sierra": "Sierra Nevada",
   "swipe.ca": "California, EE. UU.",
   "swipe.dolomites": "Dolomitas",
@@ -80,5 +83,12 @@
   "layout.bloom": "Flor",
   "layout.wave": "Ola",
   "layout.grid": "Cuadrícula",
-  "layout.list": "Lista"
+  "layout.list": "Lista",
+  "panel.title": "Vuelta al lago",
+  "panel.stats": "4,8 km · 1 h 30 min",
+  "panel.start": "Entrada al pinar",
+  "panel.lookout": "Mirador del lago",
+  "panel.finish": "Pasarela antigua",
+  "panel.notes": "Notas de la ruta",
+  "panel.note": "Al salir del pinar, un sendero corto lleva a un banco de madera con vistas al lago."
 }

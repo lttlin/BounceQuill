@@ -8,6 +8,7 @@ Use the files in this repository as the source of truth. No hosted API, API key 
 4. Mount the result in the target environment. Test one primary input and one keyboard path, then repeat with reduced motion enabled. Attach application behavior to the event described below.
 
 ```sh
+node scripts/export.mjs panel html '{"language":"en","speed":1.2}' > SpringPanel.html
 node scripts/export.mjs swipe html '{"language":"en","speed":1.1}' > SwipeStack.html
 node scripts/export.mjs confirm react '{"color":"#5462ea","language":"ko"}' > SaveFeedback.jsx
 node scripts/export.mjs layout vue '{"damping":20,"language":"es"}' > LayoutShift.vue
@@ -32,6 +33,12 @@ await writeFile('DragSwitch.jsx', source, { flag: 'wx' })
 - React exports are client components using a ref and effect. Vue exports use `<script setup>`. Both wrap the same DOM implementation and manage teardown. Only HTML exports run by themselves in a browser.
 - Use `<DragSwitch onValueChange={setEnabled} />` in React or `<DragSwitch @value-change="setEnabled" />` in Vue. Both handlers receive the value directly. Use one event surface per action to avoid duplicate handling. The DOM event continues to bubble.
 - Treat illustration and translation files as trusted code. Avoid interpolating untrusted strings into the template markup.
+
+## Spring Panel
+
+For a collapsible section, choose ID `panel` and export `SpringPanel`. Replace the children of `.content` and preserve the wrapper, trigger, region and their ARIA references. The example uses `ResizeObserver` to track the unconstrained content height and `inert` to keep the closing region out of the tab order. Focus returns to the header on Escape.
+
+Use `<SpringPanel onValueChange={setExpanded} />` or `<SpringPanel @value-change="setExpanded" />`. Each outer toggle emits the new expanded boolean once. A content resize, including toggling the sample notes, does not fire a second event. Keep the disclosure state local to each instance. Presets carry the motion settings and color only for the selected component.
 
 ## Verification
 

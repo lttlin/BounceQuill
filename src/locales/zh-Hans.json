@@ -60,6 +60,9 @@
   "layoutTitle": "布局切换",
   "layoutDescription": "让同一组元素在网格与列表之间平滑重排。",
   "layoutHint": "选择网格或列表",
+  "panelTitle": "弹簧折叠面板",
+  "panelDescription": "展开行程，切换路线备注，观察面板如何适应内容高度。",
+  "panelHint": "点击、回车或空格切换 · Esc 收起",
   "swipe.sierra": "内华达山脉",
   "swipe.ca": "美国，加利福尼亚州",
   "swipe.dolomites": "多洛米蒂山",
@@ -80,5 +83,12 @@
   "layout.bloom": "花开",
   "layout.wave": "波浪",
   "layout.grid": "网格",
-  "layout.list": "列表"
+  "layout.list": "列表",
+  "panel.title": "环湖步道",
+  "panel.stats": "4.8 公里 · 90 分钟",
+  "panel.start": "松林入口",
+  "panel.lookout": "湖畔观景台",
+  "panel.finish": "旧木桥",
+  "panel.notes": "路线备注",
+  "panel.note": "穿过松林后，沿岔路走一小段，就能看到一张面朝湖面的木长椅。"
 }

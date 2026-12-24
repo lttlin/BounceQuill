@@ -1,0 +1,325 @@
+import { languages, languageFor, translate } from './i18n.js'
+import { catalog, createMotion, generate, response } from './library.js'
+import { icon } from './icons.js'
+
+const $ = selector => document.querySelector(selector)
+const all = selector => [...document.querySelectorAll(selector)]
+let preference
+try { preference = localStorage.getItem('omLanguage') } catch {}
+const params = { ...catalog.defaults, language: languageFor(preference, navigator.languages) }
+const text = key => translate(params.language, key)
+const formats = { html: 'HTML', react: 'React', vue: 'Vue' }
+const names = { html: '.html', react: '.jsx', vue: '.vue' }
+const motionQuery = matchMedia('(prefers-reduced-motion: reduce)')
+let selected, instance, format = 'html', coding = false, toastTimer
+const palettes = ['#ff6845', '#f4ab2a', '#1baf89', '#418afb', '#7658eb', '#f05899']
+const getComponent = () => catalog.components.find(item => item.id === location.hash.slice(1)) || catalog.components[0]
+function tool(id, glyph, title) {
+  return `<button id="${id}" class="tool" aria-label="${title}" title="${title}">${icon(glyph)}</button>`
+}
+
+function buildShell() {
+  const t = text
+  document.documentElement.lang = params.language
+  $('#app').innerHTML = `
+    <header>
+      ${tool('menu', 'menu', t('browse'))}
+      <a class="logo" href="#swipe"><img src="./src/mark.svg" alt="">OpenMotion</a>
+      <span class="version">v${catalog.version}</span>
+      <nav>
+        <button id="guide" aria-label="${t('guide')}">${icon('book')}${t('guide')}</button>
+        <label class="language">${icon('world')}${t('language')}<select id="language" aria-label="${t('chooseLanguage')}">
+          ${languages.map(lang => `<option lang="${lang}" value="${lang}" ${params.language === lang ? 'selected' : ''}>${translate(lang, 'language')}</option>`).join('')}
+        </select></label>
+        ${tool('theme', document.body.dataset.theme === 'dark' ? 'sun' : 'moon', t('theme'))}
+        <span class="divider"></span>
+        <a id="github" href="https://github.com/lttlin/OpenMotion" target="_blank" rel="noreferrer">
+          ${icon('github')}<span>GitHub</span>${icon('upRight', 14)}</a>
+      </nav>
+    </header>
+    <div class="workspace">
+      <aside>
+        ${tool('dismiss', 'close', t('close'))}
+        <div class="search">${icon('search')}
+          <input id="search" aria-label="${t('search')}" placeholder="${t('placeholder')}" type="search">
+          <kbd>⌘ K</kbd>
+        </div>
+        <h2>${t('components')} <span id="count"></span></h2>
+        <div id="list"></div>
+        <div class="resources">
+          <h2>${t('resources')}</h2>
+          <button id="ai">${icon('spark')}${t('ai')}</button>
+          <a href="./src/catalog.json" target="_blank" rel="noreferrer">
+            ${icon('data')}${t('index')}${icon('upRight', 15)}</a>
+        </div>
+        <a class="license" href="./LICENSE" target="_blank" rel="noreferrer">${t('license')} ${icon('upRight', 13)}</a>
+      </aside>
+      <main>
+        <div class="intro">
+          <div><h1></h1><p id="description"></p></div>
+          <div class="copy-group">
+            <button id="copy" aria-label="${t('copy')}">${icon('copy', 16)}${t('copy')}</button>
+            <button id="choose" aria-expanded="false" aria-controls="options" aria-label="${t('format')}">${icon('down', 15)}</button>
+            <div id="options" hidden>${Object.entries(formats).map(([key, title]) =>
+              `<button data-copy="${key}">${t('copyFormat').replace('{format}', title)}${icon('copy', 15)}</button>`).join('')}</div>
+          </div>
+        </div>
+        <div class="editor">
+          <section class="stage">
+            <div class="toolbar">
+              <div class="segmented">
+                <button id="preview">${icon('play', 15)}${t('preview')}</button>
+                <button id="code">${icon('code', 16)}${t('code')}</button>
+              </div>
+              <button id="replay" aria-label="${t('replay')}">${icon('replay', 16)}${t('replay')}</button>
+              <span class="divider"></span>
+              ${tool('fullscreen', 'full', t('full'))}
+            </div>
+            <div id="canvas">
+              <div id="motion"></div>
+              <span id="hint"></span>
+            </div>
+            <div id="source" hidden>
+              <div class="filebar">
+                ${Object.entries(formats).map(([key, title]) => `<button data-format="${key}">${title}</button>`).join('')}
+                ${tool('download', 'download', t('download'))}
+              </div>
+              <pre tabindex="0"><code></code></pre>
+            </div>
+          </section>
+          <section class="inspector">
+            <div class="section-title">${icon('sliders')}${t('motion')}
+              <button id="reset">${icon('replay', 14)}${t('reset')}</button>
+            </div>
+            <div class="curve">
+              <svg viewBox="0 0 224 92" preserveAspectRatio="none" aria-hidden="true">
+                <defs><linearGradient id="wash" x2="0" y2="1">
+                  <stop stop-color="currentColor" stop-opacity=".17"/><stop offset="1" stop-color="currentColor" stop-opacity=".01"/>
+                </linearGradient></defs>
+                <path id="fill" fill="url(#wash)"/>
+                <path id="target" stroke="currentColor" opacity=".37" stroke-dasharray="3 4"/>
+                <path id="line" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="ranges">
+            ${['speed','bounce','damping'].map((key,i) => {
+              const { min, max, step } = catalog.controls[key]
+              return `<label class="range" for="${key}"><span id="title-${key}">${t(key)}</span>
+                <output for="${key}"></output>
+                <input type="range" aria-labelledby="title-${key}" id="${key}" min="${min}" max="${max}" step="${step}"></label>`
+            }).join('')}</div>
+            <div class="color-group">
+              <div class="section-title">${icon('palette',17)}${t('color')}<output for="color"></output></div>
+              <div class="colors">
+                ${palettes.map(color => `<button style="--swatch:${color}" data-color="${color}" aria-label="${color}">${icon('tick',15)}</button>`).join('')}
+                <label class="custom"><input id="color" type="color" aria-label="${t('custom')}"></label>
+              </div>
+            </div>
+            <label class="reduce">${icon('move',17)}${t('reduce')}<input id="reduce" type="checkbox" role="switch"></label>
+          </section>
+        </div>
+      </main>
+    </div>
+    <dialog id="help" aria-labelledby="help-title"></dialog>
+    <dialog id="drawer" aria-label="${t('browse')}"></dialog>
+    <div id="toast" role="status"></div>`
+  bind()
+  syncControls()
+  select()
+}
+
+function search() {
+  const query = $('#search').value.trim().toLowerCase()
+  const items = catalog.components.filter(c => [c.id, c.name, ...languages.map(lang => translate(lang, c.title)), ...c.tags].join(' ').toLowerCase().includes(query))
+  $('#count').textContent = items.length
+  $('#list').innerHTML = items.map(c =>
+    `<a href="#${c.id}" ${c.id === selected.id ? 'aria-current="page"' : ''}>${icon(c.icon)}${text(c.title)}</a>`
+  ).join('') || `<p>${text('empty')}</p>`
+}
+
+function select() {
+  selected = getComponent()
+  instance?.destroy()
+  instance = createMotion($('#motion'), selected.id, params)
+  $('h1').textContent = text(selected.title)
+  document.title = $('h1').textContent + ' · OpenMotion'
+  $('#description').textContent = text(selected.description)
+  $('#hint').innerHTML = icon('hand',16) + text(selected.hint)
+  search()
+  view(coding)
+}
+
+function syncControls() {
+  for (const input of all('.ranges input')) {
+    const key = input.id
+    input.value = params[key]
+    input.style.setProperty('--pct', (input.value - input.min) / (input.max - input.min) * 100 + '%')
+    input.previousElementSibling.value = key === 'speed' ? Number(input.value) + '×' : input.value + (key === 'bounce' ? '%' : '')
+  }
+  $('#color').value = params.color
+  $('output[for=color]').value = params.color.toUpperCase()
+  for (const b of all('[data-color]')) b.setAttribute('aria-pressed', params.color === b.dataset.color)
+  $('.custom').classList.toggle('active', !palettes.includes(params.color))
+  $('#reduce').checked = params.reduce || motionQuery.matches
+  $('#reduce').disabled = motionQuery.matches
+  $('.reduce').title = motionQuery.matches ? text('system') : ''
+  const points = Array.from({ length: 221 }, (_, x) =>
+    [x + 2, 85 - response(x / 220 * .94 * params.speed, params) * 54])
+  const path = 'M' + points.map(([x,y]) => x + ' ' + y.toFixed(2)).join('L')
+  $('#target').setAttribute('d','M0 31H224')
+  $('#line').setAttribute('d',path)
+  $('#fill').setAttribute('d',path + 'V92H2Z')
+  if (coding && selected) showCode()
+}
+
+function update(changes) {
+  Object.assign(params, changes)
+  instance.configure(changes)
+  syncControls()
+}
+
+function showCode() {
+  for (const button of all('[data-format]')) button.setAttribute('aria-pressed', button.dataset.format === format)
+  $('code').textContent = generate(selected.id, format, params)
+  $('pre').scrollTop = 0
+  $('pre').scrollLeft = 0
+}
+
+function view(code) {
+  coding = code
+  $('#code').setAttribute('aria-pressed', code)
+  $('#preview').setAttribute('aria-pressed', !code)
+  $('#canvas').hidden = code
+  $('#source').hidden = !code
+  $('#replay').disabled = code
+  if (code) showCode()
+}
+
+function message(value) {
+  clearTimeout(toastTimer)
+  $('#toast').textContent = value
+  toastTimer = setTimeout(() => { $('#toast').textContent = '' }, 2200)
+}
+
+async function copy(key) {
+  format = key
+  if (coding) showCode()
+  const title = formats[key]
+  try {
+    await navigator.clipboard.writeText(generate(selected.id, key, params))
+    message(text('copied').replace('{format}', title))
+  } catch {
+    view(true)
+    const range = document.createRange()
+    range.selectNodeContents($('code'))
+    getSelection().removeAllRanges()
+    getSelection().addRange(range)
+    message(text('fallback'))
+  }
+}
+
+function help(ai) {
+  const modal = $('#help')
+  const filename = selected.name + names[format]
+  modal.innerHTML = `${tool('close', 'close', text('close'))}
+    <h3 id="help-title">${text(ai ? 'ai' : 'guide')}</h3>` + (ai
+    ? `<p>${text('aiHelp')}</p><pre>node scripts/export.mjs ${selected.id} ${format} '${JSON.stringify(params)}' &gt; ${filename}</pre>
+       <a target="_blank" rel="noreferrer" href="./docs/AI.md">AI.md ${icon('upRight',14)}</a>`
+    : ['intro', 'tune', 'export'].map(key => `<p>${text(key)}</p>`).join(''))
+  $('#close').onclick = () => modal.close()
+  modal.showModal()
+}
+
+function fullscreen() {
+  const expanded = $('.stage').classList.toggle('expanded')
+  $('main').classList.toggle('is-expanded', expanded)
+  for (const el of all('header, .workspace > aside, .intro, .inspector')) el.inert = expanded
+  $('#fullscreen').innerHTML = icon(expanded ? 'shrink' : 'full')
+  $('#fullscreen').title = text(expanded ? 'shrink' : 'full')
+  $('#fullscreen').setAttribute('aria-label', $('#fullscreen').title)
+}
+
+function browse() {
+  if (matchMedia('(max-width: 900px)').matches && !$('#drawer').open) {
+    $('#drawer').append($('aside'))
+    $('#drawer').showModal()
+  }
+  $('#search').focus()
+}
+
+function menu(open) {
+  $('#options').hidden = !open
+  $('#choose').setAttribute('aria-expanded', open)
+}
+
+function bind() {
+  $('#menu').onclick = browse
+  $('#dismiss').onclick = () => $('#drawer').close()
+  $('#drawer').onclose = () => $('.workspace').prepend($('aside'))
+  $('#drawer').onclick = event => { if (event.target === $('#drawer')) $('#drawer').close() }
+  $('#list').onclick = event => { if (event.target.closest('a')) $('#drawer').close() }
+  $('kbd').textContent = /Mac|iPad|iPhone/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'
+  $('#search').oninput = search
+  $('#search').onkeydown = event => {
+    if (event.key === 'Enter') $('#list a')?.click()
+  }
+  $('#language').onchange = event => {
+    params.language = event.target.value
+    try { localStorage.setItem('omLanguage', params.language) } catch {}
+    buildShell()
+    $('#language').focus()
+  }
+  $('#theme').onclick = () => {
+    const dark = document.body.dataset.theme !== 'dark'
+    document.body.dataset.theme = dark ? 'dark' : 'light'
+    $('#theme').innerHTML = icon(dark ? 'sun' : 'moon')
+  }
+  $('#guide').onclick = () => help(false)
+  $('#ai').onclick = () => help(true)
+  $('#reset').onclick = () => update({ ...catalog.defaults, language: params.language })
+  $('#reduce').onchange = e => update({ reduce: e.target.checked })
+  $('#color').oninput = e => update({ color: e.target.value })
+  for (const b of all('[data-color]')) b.onclick = () => update({ color: b.dataset.color })
+  for (const input of all('.ranges input')) input.oninput = () => update({ [input.id]: Number(input.value) })
+  $('#code').onclick = () => view(true)
+  $('#preview').onclick = () => view(false)
+  $('#fullscreen').onclick = fullscreen
+  $('#replay').onclick = () => instance.replay()
+  $('#copy').onclick = () => copy(format)
+  $('#choose').onclick = () => menu($('#options').hidden)
+  for (const b of all('[data-copy]')) b.onclick = () => {
+    menu(false)
+    $('#choose').focus()
+    copy(b.dataset.copy)
+  }
+  for (const b of all('[data-format]')) b.onclick = () => {
+    format = b.dataset.format
+    showCode()
+  }
+  $('#download').onclick = () => {
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob([generate(selected.id, format, params)], { type: 'text/plain' }))
+    a.download = selected.name + names[format]
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+  }
+}
+
+document.addEventListener('click', event => {
+  if (!event.target.closest('.copy-group')) menu(false)
+})
+document.addEventListener('keydown', event => {
+  if ($('#help').open || event.defaultPrevented) return
+  if (event.key === 'Escape' && !$('#options').hidden) {
+    menu(false)
+    $('#choose').focus()
+  } else if ($('.stage.expanded')) {
+    if (event.key === 'Escape') fullscreen()
+  } else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault()
+    browse()
+  }
+})
+window.addEventListener('hashchange', select)
+motionQuery.addEventListener('change', syncControls)
+buildShell()

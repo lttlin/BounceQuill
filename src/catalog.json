@@ -1,0 +1,141 @@
+{
+  "version": "0.1.0",
+  "license": "MIT",
+  "guide": "docs/AI.md",
+  "generator": "src/library.js",
+  "formats": [
+    "html",
+    "react",
+    "vue"
+  ],
+  "defaults": {
+    "speed": 1,
+    "bounce": 40,
+    "damping": 19,
+    "color": "#ff6845",
+    "reduce": false,
+    "language": "en"
+  },
+  "controls": {
+    "speed": {
+      "min": 0.25,
+      "max": 2,
+      "step": 0.05
+    },
+    "bounce": {
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
+    "damping": {
+      "min": 12,
+      "max": 23,
+      "step": 1
+    },
+    "color": {
+      "format": "#RRGGBB"
+    },
+    "reduce": {
+      "type": "boolean"
+    },
+    "language": {
+      "enum": [
+        "en",
+        "zh-Hans",
+        "zh-Hant",
+        "ja",
+        "ko",
+        "es"
+      ]
+    }
+  },
+  "components": [
+    {
+      "id": "swipe",
+      "name": "SwipeStack",
+      "icon": "stack",
+      "title": "swipeTitle",
+      "description": "swipeDescription",
+      "hint": "swipeHint",
+      "tags": [
+        "gesture",
+        "carousel",
+        "cards",
+        "deck",
+        "手势",
+        "轮播"
+      ],
+      "eventValue": "active card index (0-based)"
+    },
+    {
+      "id": "expand",
+      "name": "SharedExpand",
+      "icon": "expand",
+      "title": "expandTitle",
+      "description": "expandDescription",
+      "hint": "expandHint",
+      "tags": [
+        "shared element",
+        "details",
+        "transition",
+        "card",
+        "详情",
+        "卡片"
+      ],
+      "eventValue": "expanded boolean"
+    },
+    {
+      "id": "toggle",
+      "name": "DragSwitch",
+      "icon": "switch",
+      "title": "toggleTitle",
+      "description": "toggleDescription",
+      "hint": "toggleHint",
+      "tags": [
+        "gesture",
+        "toggle",
+        "control",
+        "snap",
+        "按钮",
+        "吸附"
+      ],
+      "eventValue": "enabled boolean"
+    },
+    {
+      "id": "confirm",
+      "name": "SaveFeedback",
+      "icon": "check",
+      "title": "confirmTitle",
+      "description": "confirmDescription",
+      "hint": "confirmHint",
+      "tags": [
+        "action",
+        "button",
+        "confirm",
+        "success",
+        "confetti",
+        "反馈",
+        "按钮",
+        "成功"
+      ],
+      "eventValue": "saved boolean"
+    },
+    {
+      "id": "layout",
+      "name": "LayoutShift",
+      "icon": "grid",
+      "title": "layoutTitle",
+      "description": "layoutDescription",
+      "hint": "layoutHint",
+      "tags": [
+        "reorder",
+        "grid",
+        "list",
+        "view",
+        "网格",
+        "列表"
+      ],
+      "eventValue": "grid or list"
+    }
+  ]
+}

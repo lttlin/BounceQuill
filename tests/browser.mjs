@@ -1,0 +1,263 @@
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright'
+import { build } from 'esbuild'
+import { parse, compileScript } from 'vue/compiler-sfc'
+import { serve } from '../scripts/serve.mjs'
+import { catalog, generate, settings } from '../src/library.js'
+import { translate, languages } from '../src/i18n.js'
+
+const browser = await chromium.launch(process.env.OM_BROWSER === 'chromium' ? {} : { channel: 'chrome' })
+const server = await serve('dist', 0)
+const url = 'http://127.0.0.1:' + server.address().port
+const errors = []
+const watch = page => {
+  page.setDefaultTimeout(5000)
+  page.on('pageerror', error => errors.push(error.stack || error.message))
+  page.on('console', msg => {
+    if (['error','warning'].includes(msg.type())) errors.push(msg.text())
+  })
+  return page
+}
+const expected = { swipe: 1, expand: true, toggle: true, confirm: true, layout: 'list' }
+const control = id => id === 'layout' ? '.list' : 'button'
+
+async function compiled(code, format, name) {
+  let source = code
+  if (format === 'vue') {
+    const { descriptor, errors } = parse(code, { filename: name + '.vue' })
+    assert.deepEqual(errors, [])
+    source = compileScript(descriptor, { id: name, inlineTemplate: true }).content
+  }
+  const contents = format === 'react'
+    ? `import React from 'react'
+       import { createRoot } from 'react-dom/client'
+       import Example from 'example'
+       const root = createRoot(document.getElementById('root'))
+       root.render(<React.StrictMode><Example/></React.StrictMode>)
+       window.cleanup = () => root.unmount()`
+    : `import { createApp } from 'vue'
+       import Example from 'example'
+       const app = createApp(Example)
+       app.mount('#root')
+       window.cleanup = () => app.unmount()`
+  const result = await build({
+    stdin: { contents, resolveDir: process.cwd(), loader: 'jsx' },
+    bundle: true, write: false,
+    define: {
+      __VUE_OPTIONS_API__: 'true',
+      __VUE_PROD_DEVTOOLS__: 'false',
+      __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false'
+    },
+    plugins: [{
+      name: 'example',
+      setup(builder) {
+        builder.onResolve({ filter: /^example$/ }, () => ({ path: 'component', namespace: 'example' }))
+        builder.onLoad({ filter: /.*/, namespace: 'example' }, () =>
+          ({ contents: source, loader: 'jsx', resolveDir: process.cwd() }))
+      }
+    }]
+  })
+  return result.outputFiles[0].text
+}
+
+async function exportsMatrix() {
+  const p = watch(await browser.newPage({ viewport: {width: 375, height: 780} }))
+  let count = 0
+  for (const language of languages) {
+    for (const {id, name} of catalog.components) for (const format of catalog.formats) {
+      const code = generate(id, format, { language, color: '#284bca', reduce: true, speed: 1.35 })
+      await p.goto('about:blank')
+      if (format === 'html') await p.setContent(code)
+      else {
+        await p.setContent('<div id="root"></div>')
+        await p.addScriptTag({ content: await compiled(code, format, name) })
+      }
+      const demo = p.locator('.om')
+      assert.equal(await demo.getAttribute('lang'), language)
+      assert.equal(await demo.evaluate(el => el.style.getPropertyValue('--ink')), '#284bca')
+      assert.ok((await demo.boundingBox()).width > 140, format + ' ' + id)
+      assert.ok(!(await demo.innerHTML()).includes('undefined'))
+      await p.evaluate(() => {
+        window.values = []
+        document.addEventListener('openmotion:change', e => window.values.push(e.detail.value))
+      })
+      await demo.locator(control(id)).click()
+      assert.deepEqual(await p.evaluate(() => window.values), [expected[id]], [language, format, id].join('/'))
+      if (format !== 'html') {
+        await p.evaluate(() => window.cleanup())
+        assert.equal(await demo.count(), 0)
+      }
+      count++
+    }
+    console.log('Mounted and interacted with all 15 exports for ' + language)
+  }
+  assert.equal(count, 90)
+  await p.close()
+}
+
+async function localeTests() {
+  for (const [preferences, wanted] of [
+    [['fr-FR','zh-TW','en-US'], 'zh-Hant'], [['zh-HK'],'zh-Hant'], [['zh-Hant'],'zh-Hant'],
+    [['zh-CN'],'zh-Hans'], [['zh-Hans'],'zh-Hans'], [['ja-JP'],'ja'], [['ko-KR'],'ko'],
+    [['xx','es-AR'],'es'], [['fr','de'],'en'], [['en-GB','es'],'en']
+  ]) {
+    const p = watch(await browser.newPage({locale: preferences[0]}))
+    if (preferences.length > 1) await p.addInitScript(list => {
+      Object.defineProperty(navigator, 'languages', { get: () => list })
+    }, preferences)
+    await p.goto(url)
+    assert.equal(await p.locator('html').getAttribute('lang'), wanted)
+    assert.equal(await p.locator('h1').innerText(), translate(wanted, 'swipeTitle'))
+    assert.equal(await p.evaluate(() => localStorage.getItem('omLanguage')), null)
+    await p.close()
+  }
+  const p = watch(await browser.newPage({ locale: 'fr-FR', hasTouch: true, isMobile: true, reducedMotion: 'reduce' }))
+  await p.goto(url)
+  for (const language of languages) {
+    await p.selectOption('#language', language)
+    await p.reload()
+    assert.equal(await p.locator('html').getAttribute('lang'), language)
+    assert.equal(await p.locator('#search').getAttribute('aria-label'), translate(language, 'search'))
+    assert.equal(await p.locator('.deck').getAttribute('aria-label'), translate(language, 'swipe.sierra') + ', ' + translate(language,'swipe.ca'))
+    for (const width of [320, 390]) {
+      await p.setViewportSize({width, height: 780})
+      for (const { id, title } of catalog.components) {
+        await p.tap('#menu')
+        await p.tap('#list a[href="#' + id + '"]')
+        await p.locator('#drawer').waitFor({state:'hidden'})
+        await p.waitForFunction(text => document.querySelector('h1').innerText === text, translate(language,title))
+        assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+          [language, width, id].join(' '))
+        assert.ok(await p.locator('.toolbar').evaluate(el => el.scrollWidth <= el.clientWidth))
+        if (id === 'expand') {
+          const copy = await p.locator('.copy').boundingBox()
+          const action = await p.locator('.action').boundingBox()
+          assert.ok(copy.x + copy.width < action.x && copy.height < 79, language)
+        }
+        await p.locator('#motion ' + control(id)).tap()
+      }
+      await p.goto(url + '/#swipe')
+      await p.locator('.deck').waitFor()
+    }
+    console.log('Locale persisted, touch and narrow layouts passed: ' + language)
+  }
+  await p.close()
+}
+
+async function touchGestures() {
+  const page = watch(await browser.newPage({ hasTouch:true, isMobile:true, locale:'en',
+    viewport:{width:390,height:844} }))
+  const client = await page.context().newCDPSession(page)
+  async function swipe(target, distance) {
+    const rect = await target.boundingBox()
+    const x = rect.x + rect.width / 2, y = rect.y + rect.height / 2
+    const send = (type, offset = 0) => client.send('Input.dispatchTouchEvent', {
+      type, touchPoints: type === 'touchEnd' ? [] : [{ x:x + offset, y }]
+    })
+    await send('touchStart')
+    for (let n = 1; n <= 5; n++) await send('touchMove', distance * n / 5)
+    await send('touchEnd')
+  }
+  await page.goto(url)
+  await swipe(page.locator('.deck'), -110)
+  await page.locator('.deck[aria-label^="Dolomites"]').waitFor()
+  await page.goto(url + '/#toggle')
+  await page.locator('button[role=switch]').waitFor()
+  await swipe(page.locator('button[role=switch]'), 100)
+  await page.locator('button[aria-checked=true]').waitFor()
+  await page.close()
+  console.log('Touch swipes on cards and switch passed')
+}
+
+async function drag(page, target, delta) {
+  const {x, y, width, height} = await target.boundingBox()
+  await page.mouse.move(x + width/2, y + height/2)
+  await page.mouse.down()
+  await page.mouse.move(x + width/2 + delta, y + height/2, { steps: 6 })
+  await page.mouse.up()
+}
+
+async function workbench() {
+  const p = watch(await browser.newPage({ locale:'en-US', viewport:{ width: 1366, height: 900 }}))
+  // Intercept writes to avoid modifying the developer's clipboard.
+  await p.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async s => { window.clip = s } } })
+  })
+  await p.goto(url)
+  const deck = p.locator('.deck')
+  await drag(p, deck, -125)
+  await p.locator('.deck[aria-label^="Dolomites"]').waitFor()
+  await deck.press('ArrowLeft')
+  await p.locator('.deck[aria-label^="Sierra"]').waitFor()
+  await p.click('#replay')
+  await p.locator('.deck[aria-label^="Dolomites"]').waitFor()
+  await p.click('#fullscreen')
+  await p.keyboard.press('Escape')
+  assert.equal(await p.locator('.expanded').count(),0)
+  await p.keyboard.press('Control+k')
+  assert.ok(await p.locator('#search').evaluate(el => document.activeElement === el))
+  await p.fill('#search','toggle')
+  assert.equal(await p.locator('#list a').count(), 1)
+  await p.press('#search','Enter')
+  const toggle = p.locator('button[role=switch]')
+  await drag(p, toggle, 100)
+  assert.equal(await toggle.getAttribute('aria-checked'), 'true')
+  await toggle.press('ArrowLeft')
+  assert.equal(await toggle.getAttribute('aria-checked'), 'false')
+  await p.fill('#search','')
+  await p.click('#list a[href="#expand"]')
+  await p.locator('#motion button[aria-expanded]').press('Enter')
+  assert.equal(await p.locator('#motion button').getAttribute('aria-expanded'), 'true')
+  await p.keyboard.press('Escape')
+  assert.equal(await p.locator('#motion button').getAttribute('aria-expanded'), 'false')
+  await p.locator('#speed').press('ArrowRight')
+  await p.locator('#bounce').press('End')
+  await p.locator('#damping').press('Home')
+  await p.locator('[data-color="#7658eb"]').click()
+  await p.click('#reduce')
+  await p.click('#replay')
+  assert.equal(await p.locator('#motion button').evaluate(el=>el.offsetHeight),347)
+  const changed = settings({ speed:1.05, bounce:100, damping:12, reduce:true, color:'#7658eb' })
+  await p.click('#code')
+  for (const format of catalog.formats) {
+    await p.click('[data-format="' + format + '"]')
+    assert.equal(await p.locator('code').textContent(),generate('expand',format,changed))
+    await p.click('#copy')
+    assert.equal(await p.evaluate(()=>window.clip),generate('expand',format,changed))
+  }
+  await p.click('#choose')
+  await p.click('[data-copy=html]')
+  assert.equal(await p.evaluate(()=>window.clip),generate('expand','html',changed))
+  const downloading = p.waitForEvent('download')
+  await p.click('#download')
+  const file = await downloading
+  assert.equal(file.suggestedFilename(), 'SharedExpand.html')
+  const { readFile } = await import('node:fs/promises')
+  assert.equal(await readFile(await file.path(),'utf8'), generate('expand','html',changed))
+  await p.click('#reset')
+  assert.equal(await p.locator('code').textContent(),generate('expand','html'))
+  await p.click('#preview')
+  await p.emulateMedia({ reducedMotion: 'reduce' })
+  await p.locator('#reduce:disabled').waitFor()
+  await p.click('#replay')
+  assert.equal(await p.locator('#motion button').evaluate(el=>el.offsetHeight),106)
+  await p.click('#guide')
+  await p.click('#close')
+  await p.click('#ai')
+  await p.keyboard.press('Escape')
+  await p.close()
+  console.log('Workbench controls, copy, gestures, keyboard and reduced motion passed')
+}
+
+try {
+  await workbench()
+  await touchGestures()
+  await localeTests()
+  await exportsMatrix()
+  assert.deepEqual(errors, [])
+  console.log('Browser checks passed')
+} finally {
+  if (errors.length) console.error(errors.slice(0, 3))
+  await browser.close()
+  server.close()
+}

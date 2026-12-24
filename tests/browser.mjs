@@ -118,7 +118,7 @@ async function localeTests() {
     await p.reload()
     assert.equal(await p.locator('html').getAttribute('lang'), language)
     assert.equal(await p.locator('#search').getAttribute('aria-label'), translate(language, 'search'))
-    assert.equal(await p.locator('.deck').getAttribute('aria-label'), translate(language, 'swipe.sierra') + ', ' + translate(language,'swipe.ca'))
+    assert.equal(await p.locator('.deck').getAttribute('aria-label'), translate(language, 'swipe.sierra') + ', ' + translate(language,'swipe.ca') + ' · 01 / 03')
     for (const width of [320, 390]) {
       await p.setViewportSize({width, height: 780})
       for (const { id, title } of catalog.components) {

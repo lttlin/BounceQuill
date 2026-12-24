@@ -6,8 +6,9 @@ export function swipe({ $, root, label, render, on, change, drag, spring, reduce
   ]
   render(`
     .om{width: min(59%, 282px);position:relative;padding:10px 0 0}
-    .deck{position:relative;display:block;width:100%;aspect-ratio:16/21;touch-action:pan-y pinch-zoom;
-      cursor:grab;user-select:none;-webkit-user-select:none;border-radius:22px;isolation:isolate}
+    .stack{position:relative;width:100%;aspect-ratio:16/21;isolation:isolate;user-select:none;-webkit-user-select:none}
+    .deck{position:absolute;inset:0;z-index:4;width:100%;height:100%;touch-action:pan-y pinch-zoom;
+      cursor:grab;border-radius:22px}
     .deck:active{cursor:grabbing}
     .card{position:absolute;inset:0;overflow:hidden;border-radius:7.5% / 5.7%;
       box-shadow:0 18px 30px -10px #211b4536,0 3px 9px #25144717;
@@ -21,7 +22,7 @@ export function swipe({ $, root, label, render, on, change, drag, spring, reduce
     .pager{display:flex;justify-content:center;gap:6px;position:relative;margin:36px auto 0}
     .pager i{height:6px;width:6px;border-radius:5px;background:#cbcbd5}
     .pager i.active{background:var(--ink);width:21px}
-  `, `<button type="button" class="deck" aria-describedby="tips">
+  `, `<div class="stack">
       ${places.map(([title, location], index) => `<span class="card" aria-hidden="true">
         ${artwork('deck' + index, index)}
         <span class="compass"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6">
@@ -33,7 +34,8 @@ export function swipe({ $, root, label, render, on, change, drag, spring, reduce
             <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
           </svg>${location}</span></span>
       </span>`).join('')}
-    </button>
+      <button type="button" class="deck" aria-describedby="tips"></button>
+    </div>
     <span id="tips" class="sr">${label('swipe.tips')}</span>
     <span class="sr" aria-live="polite"></span>
     <div class="pager" aria-hidden="true"><i></i><i></i><i></i></div>`)
@@ -62,7 +64,7 @@ export function swipe({ $, root, label, render, on, change, drag, spring, reduce
   })
   function sync() {
     slide.set(0)
-    deck.setAttribute('aria-label', places[index].join(', '))
+    deck.setAttribute('aria-label', places[index].join(', ') + ' · 0' + (index + 1) + ' / 03')
     $('.sr[aria-live]').textContent = places[index][0]
     dots.forEach((dot, i) => dot.classList.toggle('active', i === index))
   }

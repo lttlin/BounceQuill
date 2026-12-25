@@ -11,6 +11,8 @@ const paths = {
   world: '<circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.25" ry="9.5"/><path d="M2.5 12h19"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/>',
   replay: '<path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/>',
+  pin: '<path d="M14 3l7 7-3 1-4 4-1 5-9-9 5-1 4-4zM9 15l-6 6"/>',
+  restore: '<path d="m8 4-5 5 5 5M3 9h12a5 5 0 0 1 0 10h-4"/>',
   full: '<path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/>',
   shrink: '<path d="M8 4v5H3m18 0h-5V4M3 15h5v5m8 0v-5h5"/>',
   play: '<path d="M6 5q0-2 2-1l12 7q1.5 1 0 2L8 20q-2 1-2-1Z"/>',

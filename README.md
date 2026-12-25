@@ -36,6 +36,14 @@ The language menu supports English, 简体中文, 繁體中文, 日本語, 한�
 
 Select **Follow browser** to clear just the language preference. Changes to the browser language then apply to the workbench and the exported labels, with your motion settings preserved.
 
+## Compare spring curves
+
+Choose **Pin curve** under the graph. Focus moves to Speed. Use the arrow keys or drag the sliders to compare your current settings (solid line) with the reference (dashed line). Both use the same 0.94-second window and vertical scale. Pins mark the reference numbers beside each slider. An equals sign appears when all three values match.
+
+**Restore** applies the pinned speed, elasticity and damping, keeping your current color and reduced-motion setting. **Clear** removes the reference without changing the sliders. Use Tab to reach either button and Enter or Space to activate it.
+
+The reference stays in memory across component and language changes, presets, Back, Forward and Reset. Reloading clears it. The preview, shared presets and HTML, React and Vue exports always use the current settings.
+
 ## Share a preset
 
 Open the arrow next to **Copy code** and choose **Share preset**. Copy the fragment below or paste a new one and choose **Apply**. The fragment also works after the address of any running OpenMotion workbench. Change a setting to update an opened preset in your address bar, then bookmark it.

@@ -10,6 +10,9 @@ try { preference = localStorage.getItem('omLanguage') } catch {}
 if (!languages.includes(preference)) preference = 'auto'
 const currentLanguage = () => languageFor(preference, navigator.languages, navigator.language)
 const params = { ...catalog.defaults, language: currentLanguage() }
+const springKeys = ['speed', 'bounce', 'damping']
+// The reference belongs to this workbench, never to a preset or exported component.
+let reference = null
 const text = key => translate(params.language, key)
 const formats = { html: 'HTML', react: 'React', vue: 'Vue' }
 const names = { html: '.html', react: '.jsx', vue: '.vue' }
@@ -97,20 +100,34 @@ function buildShell() {
             <div class="section-title">${icon('sliders')}${t('motion')}
               <button id="reset">${icon('replay', 14)}${t('reset')}</button>
             </div>
-            <div class="curve">
+            <div class="curve" role="img">
               <svg viewBox="0 0 224 92" preserveAspectRatio="none" aria-hidden="true">
                 <defs><linearGradient id="wash" x2="0" y2="1">
                   <stop stop-color="currentColor" stop-opacity=".17"/><stop offset="1" stop-color="currentColor" stop-opacity=".01"/>
                 </linearGradient></defs>
                 <path id="fill" fill="url(#wash)"/>
-                <path id="target" stroke="currentColor" opacity=".37" stroke-dasharray="3 4"/>
+                <path id="target" d="M0 31H224" stroke="currentColor" opacity=".37" stroke-dasharray="3 4"/>
                 <path id="line" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path id="reference-line" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-dasharray="5 4"/>
               </svg>
             </div>
+            <div class="curve-key" aria-hidden="true">
+              <span class="current-key">${t('currentCurve')}</span>
+              <span id="curve-match" hidden>=</span>
+              <span class="reference-key" hidden>${t('referenceCurve')}</span>
+              <span id="curve-time">${t('curveTime')}</span>
+            </div>
+            <div class="curve-actions">
+              <button id="pin-curve">${icon('pin', 15)}${t('pinCurve')}</button>
+              <button id="restore-curve" aria-label="${t('restoreReference')}" hidden>${icon('restore', 15)}${t('restoreCurve')}</button>
+              <button id="clear-curve" aria-label="${t('clearReference')}" hidden>${icon('close', 14)}${t('clearCurve')}</button>
+            </div>
+            <span class="sr" id="curve-status" role="status"></span>
             <div class="ranges">
-            ${['speed','bounce','damping'].map((key,i) => {
+            ${springKeys.map(key => {
               const { min, max, step } = catalog.controls[key]
               return `<label class="range" for="${key}"><span id="title-${key}">${t(key)}</span>
+                <span class="reference-value" id="reference-${key}" hidden>${icon('pin', 13)}<span class="sr">${t('referenceCurve')} </span><span></span></span>
                 <output for="${key}"></output>
                 <input type="range" aria-labelledby="title-${key}" id="${key}" min="${min}" max="${max}" step="${step}"></label>`
             }).join('')}</div>
@@ -132,7 +149,7 @@ function buildShell() {
   $('#search').value = query
   $('#language').value = preference
   bind()
-  syncControls()
+  syncReference()
   select()
 }
 
@@ -173,12 +190,48 @@ function select() {
   if (inPreview) focusPreview()
 }
 
+function displayValue(key, value) {
+  return value + (key === 'speed' ? '×' : key === 'bounce' ? '%' : '')
+}
+
+// Both traces use the same 0–0.94 s window and 54 SVG units per unit of response.
+function curvePath(values) {
+  return 'M' + Array.from({ length: 221 }, (_, x) => {
+    const y = 85 - response(x / 220 * .94 * values.speed, values) * 54
+    return (x + 2) + ' ' + y.toFixed(2)
+  }).join('L')
+}
+
+function syncReference() {
+  const pinned = !!reference
+  $('#pin-curve').hidden = pinned
+  $('#curve-time').hidden = pinned
+  $('#restore-curve').hidden = !pinned
+  $('#clear-curve').hidden = !pinned
+  $('.reference-key').hidden = !pinned
+  $('#target').style.display = pinned ? 'none' : ''
+  if (pinned) $('#reference-line').setAttribute('d', curvePath(reference))
+  else $('#reference-line').removeAttribute('d')
+  for (const key of springKeys) {
+    const value = $('#reference-' + key)
+    value.hidden = !pinned
+    value.lastElementChild.textContent = pinned ? displayValue(key, reference[key]) : ''
+    if (pinned) $('#' + key).setAttribute('aria-describedby', value.id)
+    else $('#' + key).removeAttribute('aria-describedby')
+  }
+  syncControls()
+}
+
+function matchesReference() {
+  return !!reference && springKeys.every(key => reference[key] === params[key])
+}
+
 function syncControls() {
   for (const input of all('.ranges input')) {
     const key = input.id
     input.value = params[key]
     input.style.setProperty('--pct', (input.value - input.min) / (input.max - input.min) * 100 + '%')
-    input.previousElementSibling.value = key === 'speed' ? Number(input.value) + '×' : input.value + (key === 'bounce' ? '%' : '')
+    input.previousElementSibling.value = displayValue(key, params[key])
   }
   $('#color').value = params.color
   $('output[for=color]').value = params.color.toUpperCase()
@@ -187,12 +240,17 @@ function syncControls() {
   $('#reduce').checked = params.reduce || motionQuery.matches
   $('#reduce').disabled = motionQuery.matches
   $('.reduce').title = motionQuery.matches ? text('system') : ''
-  const points = Array.from({ length: 221 }, (_, x) =>
-    [x + 2, 85 - response(x / 220 * .94 * params.speed, params) * 54])
-  const path = 'M' + points.map(([x,y]) => x + ' ' + y.toFixed(2)).join('L')
-  $('#target').setAttribute('d','M0 31H224')
+  const path = curvePath(params)
   $('#line').setAttribute('d',path)
   $('#fill').setAttribute('d',path + 'V92H2Z')
+  const matches = matchesReference()
+  $('#curve-match').hidden = !matches
+  $('#restore-curve').setAttribute('aria-disabled', matches)
+  if (!matches) $('#curve-status').textContent = ''
+  const describe = values => springKeys.map(key => text(key) + ' ' + displayValue(key, values[key])).join(', ')
+  const label = [text('curveTitle'), text('currentCurve'), describe(params)]
+  if (reference) label.push(text('referenceCurve'), describe(reference))
+  $('.curve').setAttribute('aria-label', label.join('. '))
 }
 
 function bookmark() {
@@ -316,7 +374,7 @@ function help(ai) {
     <h3 id="help-title">${text(ai ? 'ai' : 'guide')}</h3>` + (ai
     ? `<p>${text('aiHelp')}</p><pre>node scripts/export.mjs ${selected.id} ${format} '${JSON.stringify(params)}' &gt; ${filename}</pre>
        <a target="_blank" rel="noreferrer" href="./docs/AI.md">AI.md ${icon('upRight',14)}</a>`
-    : ['intro', 'tune', 'export', 'presetTip'].map(key => `<p>${text(key)}</p>`).join(''))
+    : ['intro', 'tune', 'compareTip', 'export', 'presetTip'].map(key => `<p>${text(key)}</p>`).join(''))
   $('#close').onclick = () => modal.close()
   modal.showModal()
 }
@@ -373,6 +431,23 @@ function bind() {
   $('#guide').onclick = () => help(false)
   $('#ai').onclick = () => help(true)
   $('#reset').onclick = () => update({ ...catalog.defaults, language: params.language })
+  $('#pin-curve').onclick = () => {
+    reference = Object.fromEntries(springKeys.map(key => [key, params[key]]))
+    syncReference()
+    $('#speed').focus()
+    $('#curve-status').textContent = text('curvePinned')
+  }
+  $('#restore-curve').onclick = () => {
+    if (!reference || matchesReference()) return
+    update(reference)
+    $('#curve-status').textContent = text('curveRestored')
+  }
+  $('#clear-curve').onclick = () => {
+    reference = null
+    syncReference()
+    $('#pin-curve').focus()
+    $('#curve-status').textContent = text('curveCleared')
+  }
   $('#reduce').onchange = e => update({ reduce: e.target.checked })
   $('#color').oninput = e => update({ color: e.target.value }, false)
   $('#color').onchange = bookmark

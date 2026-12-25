@@ -7,6 +7,7 @@ import { catalog, generate, settings } from '../src/library.js'
 import { translate, languages } from '../src/i18n.js'
 import { presetCode } from '../src/preset.js'
 import { checkPanel, panelMotion } from './panel.mjs'
+import { compareCurves, touchCurve } from './curve.mjs'
 
 const browser = await chromium.launch(process.env.OM_BROWSER === 'chromium' ? {} : { channel: 'chrome' })
 const server = await serve('dist', 0)
@@ -146,6 +147,7 @@ async function localeTests() {
     assert.equal(await p.locator('.deck').getAttribute('aria-label'), translate(language, 'swipe.sierra') + ', ' + translate(language,'swipe.ca') + ' · 01 / 03')
     for (const width of [320, 390]) {
       await p.setViewportSize({width, height: 780})
+      await touchCurve(p, language)
       for (const { id, title } of catalog.components) {
         await p.tap('#menu')
         await p.tap('#list a[href="#' + id + '"]')
@@ -475,6 +477,9 @@ try {
   await exportPreferences()
   await workbench()
   await sharing()
+  const curvePage = watch(await browser.newPage({ locale:'en-US', reducedMotion:'no-preference' }))
+  await compareCurves(curvePage, url)
+  await curvePage.close()
   const panelPage = watch(await browser.newPage({ locale:'en-US', reducedMotion:'no-preference' }))
   await panelMotion(panelPage, url)
   await panelPage.close()

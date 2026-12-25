@@ -5,6 +5,7 @@ import { parse, compileScript } from 'vue/compiler-sfc'
 import { serve } from '../scripts/serve.mjs'
 import { catalog, generate, settings } from '../src/library.js'
 import { translate, languages } from '../src/i18n.js'
+import { presetCode } from '../src/preset.js'
 import { checkPanel, panelMotion } from './panel.mjs'
 
 const browser = await chromium.launch(process.env.OM_BROWSER === 'chromium' ? {} : { channel: 'chrome' })
@@ -265,6 +266,138 @@ async function sharing() {
   console.log('Preset export, validation, clipboard fallback, reload and local preferences passed')
 }
 
+async function exportNavigation() {
+  const p = watch(await browser.newPage({ locale:'en-US', reducedMotion:'no-preference' }))
+  const options = settings({ speed:1.15, bounce:66, damping:14, color:'#7658eb' })
+  const panel = presetCode('panel', options)
+  const focused = selector => p.locator(selector).evaluate(el => el.matches(':focus'))
+  async function navigate(direction, id) {
+    await p.evaluate(direction => history[direction](), direction)
+    await p.locator('#list a[aria-current][href="#' + id + '"]').waitFor()
+    assert.equal(await p.locator('code').textContent(), generate(id, 'react', options))
+  }
+  await p.goto(url + '/' + panel)
+  await p.click('#code')
+  await p.click('[data-format=react]')
+  await p.locator('#list a[href="#toggle"]').press('Enter')
+  await p.locator('#list a[aria-current][href="#toggle"]').waitFor()
+  assert.ok(await focused('#list a[aria-current]'), 'activating a link keeps keyboard focus in the list')
+  await p.keyboard.press('Tab')
+  assert.ok(await focused('#list a[href="#confirm"]'))
+
+  await p.click('#choose')
+  await p.keyboard.press('Tab')
+  assert.ok(await focused('[data-copy=html]'))
+  await navigate('back', 'panel')
+  assert.equal(await p.locator('#choose').getAttribute('aria-expanded'), 'false')
+  assert.ok(await focused('#choose'))
+  await p.keyboard.press('Enter')
+  await p.locator('#share').press('Tab')
+  assert.ok(await focused('#preview'))
+  assert.ok(await p.locator('#options').isHidden())
+
+  await p.click('#choose')
+  await p.click('#share')
+  assert.equal(await p.inputValue('#preset-value'), panel)
+  await navigate('forward', 'toggle')
+  assert.ok(await p.locator('#help').isHidden(), 'do not offer the previous component preset')
+  assert.ok(await focused('#choose'))
+  await p.click('#choose')
+  await p.click('#share')
+  assert.equal(await p.inputValue('#preset-value'), presetCode('toggle', options))
+  await p.keyboard.press('Escape')
+  await p.click('#ai')
+  await navigate('back', 'panel')
+  assert.ok(await p.locator('#help').isHidden(), 'the old export command must not remain visible')
+  assert.ok(await focused('#ai'))
+  await p.click('#ai')
+  assert.match(await p.locator('#help pre').textContent(), /export.mjs panel react .*SpringPanel\.jsx/)
+  await p.keyboard.press('Escape')
+  await p.click('#preview')
+  await p.focus('#trigger')
+  await p.evaluate(() => history.forward())
+  await p.locator('#motion button[role=switch]').waitFor()
+  assert.ok(await focused('#motion button[role=switch]'))
+  await p.close()
+  console.log('Keyboard focus, export menu, preset and AI command across history passed')
+}
+
+async function exportPreferences() {
+  const p = watch(await browser.newPage({ locale:'en-US', reducedMotion:'no-preference' }))
+  const changeLanguage = lang => p.evaluate(lang => {
+    Object.defineProperty(navigator, 'languages', { configurable:true, get: () => [lang] })
+    window.dispatchEvent(new Event('languagechange'))
+  }, lang)
+  const options = settings({ speed:1.15, color:'#7658eb' })
+  await p.goto(url + '/' + presetCode('panel', options))
+  await p.click('#code')
+  await p.click('[data-format=vue]')
+  const pre = p.locator('#source pre')
+  await pre.focus()
+  const selection = await pre.evaluate(el => {
+    el.scrollTop = 500
+    const node = el.querySelector('code').firstChild
+    getSelection().setBaseAndExtent(node, 1250, node, 1340)
+    return getSelection().toString()
+  })
+  await p.emulateMedia({ reducedMotion:'reduce' })
+  await p.locator('#reduce:disabled').waitFor()
+  assert.equal(await p.evaluate(() => getSelection().toString()), selection)
+  assert.equal(await pre.evaluate(el => el.scrollTop), 500)
+  await p.locator('#speed').press('ArrowRight')
+  options.speed = 1.2
+  assert.equal(await pre.evaluate(el => el.scrollTop), 500)
+  assert.ok(p.url().endsWith(presetCode('panel', options)))
+  assert.equal(await p.locator('code').textContent(), generate('panel','vue',options))
+
+  // A color picker can send live input before it commits a change.
+  options.color = '#107452'
+  await p.locator('#color').evaluate((el, color) => {
+    el.focus()
+    el.value = color
+    el.dispatchEvent(new Event('input', { bubbles:true }))
+  }, options.color)
+  await changeLanguage('ko-KR')
+  assert.ok(await p.locator('#color').evaluate(el => el.matches(':focus')))
+  assert.ok(p.url().endsWith(presetCode('panel', options)))
+  assert.equal(await p.locator('code').textContent(), generate('panel','vue',{ ...options, language:'ko' }))
+  await p.click('#fullscreen')
+  await pre.focus()
+  await changeLanguage('zh-HK')
+  assert.ok(await p.locator('.stage.expanded').isVisible())
+  assert.ok(await pre.evaluate(el => el.matches(':focus')))
+  assert.equal(await pre.evaluate(el => el.scrollTop), 500)
+  await p.keyboard.press('Escape')
+  await p.click('#choose')
+  await p.click('#share')
+  const draft = presetCode('toggle', { ...options, damping:22 })
+  await p.fill('#preset-value', draft)
+  await changeLanguage('es-AR')
+  assert.ok(await p.locator('#help').isVisible())
+  assert.equal(await p.locator('#help-title').innerText(), translate('es','share'))
+  assert.equal(await p.inputValue('#preset-value'), draft)
+  await p.click('#apply-preset')
+  await p.locator('#list a[aria-current][href="#toggle"]').waitFor()
+  assert.equal(await p.locator('code').textContent(), generate('toggle','vue',{ ...options, damping:22, language:'es' }))
+  await p.click('#ai')
+  await changeLanguage('ja-JP')
+  assert.ok(await p.locator('#help').isVisible())
+  assert.match(await p.locator('#help pre').innerText(), /toggle vue .*"language":"ja".*DragSwitch\.vue/)
+  await p.keyboard.press('Escape')
+  assert.ok(await p.locator('#ai').evaluate(el => el.matches(':focus')))
+  const link = p.locator('#list a[href="#layout"]')
+  await link.focus()
+  await changeLanguage('zh-CN')
+  assert.ok(await link.evaluate(el => el.matches(':focus')))
+  await p.click('#preview')
+  const toggle = p.locator('#motion button[role=switch]')
+  await toggle.focus()
+  await changeLanguage('en-US')
+  assert.ok(await toggle.evaluate(el => el.matches(':focus')))
+  await p.close()
+  console.log('Code selection, active settings, fullscreen and preset edits across preference changes passed')
+}
+
 async function workbench() {
   const p = watch(await browser.newPage({ locale:'en-US', viewport:{ width: 1366, height: 900 }}))
   // Intercept writes to avoid modifying the developer's clipboard.
@@ -338,6 +471,8 @@ async function workbench() {
 }
 
 try {
+  await exportNavigation()
+  await exportPreferences()
   await workbench()
   await sharing()
   const panelPage = watch(await browser.newPage({ locale:'en-US', reducedMotion:'no-preference' }))

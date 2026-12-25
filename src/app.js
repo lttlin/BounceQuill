@@ -145,7 +145,13 @@ function search() {
   ).join('') || `<p>${text('empty')}</p>`
 }
 
+function focusPreview() {
+  $('#motion').shadowRoot.querySelector('button')?.focus({ preventScroll: true })
+}
+
 function select() {
+  const inList = $('#list').contains(document.activeElement)
+  const inPreview = document.activeElement === $('#motion')
   const preset = readPreset(location.hash)
   const id = preset?.id ?? location.hash.slice(1).split('?')[0]
   selected = catalog.components.find(item => item.id === id) ?? catalog.components[0]
@@ -163,6 +169,8 @@ function select() {
   $('#hint').innerHTML = icon('hand',16) + text(selected.hint)
   search()
   view(coding)
+  if (inList) ($('#list [aria-current]') || $('#search')).focus()
+  if (inPreview) focusPreview()
 }
 
 function syncControls() {
@@ -185,11 +193,10 @@ function syncControls() {
   $('#target').setAttribute('d','M0 31H224')
   $('#line').setAttribute('d',path)
   $('#fill').setAttribute('d',path + 'V92H2Z')
-  if (coding && selected) showCode()
 }
 
 function bookmark() {
-  if (!readPreset(location.hash)) return
+  if (readPreset(location.hash)?.id !== selected.id) return
   const code = presetCode(selected.id, params)
   if (location.hash !== code) {
     try { history.replaceState(null, '', code) } catch { /* Embedded contexts may restrict history. */ }
@@ -201,13 +208,15 @@ function update(changes, commit = true) {
   instance.configure(changes)
   if (commit) bookmark()
   syncControls()
+  if (coding) showCode(false)
 }
 
-function showCode() {
+function showCode(resetScroll = true) {
   for (const button of all('[data-format]')) button.setAttribute('aria-pressed', button.dataset.format === format)
-  $('code').textContent = generate(selected.id, format, params)
-  $('pre').scrollTop = 0
-  $('pre').scrollLeft = 0
+  const source = generate(selected.id, format, params)
+  if ($('code').textContent === source) return
+  $('code').textContent = source
+  if (resetScroll) $('#source pre').scrollTo(0, 0)
 }
 
 function view(code) {
@@ -330,8 +339,10 @@ function browse() {
 }
 
 function menu(open) {
+  const restore = !open && $('#options').contains(document.activeElement)
   $('#options').hidden = !open
   $('#choose').setAttribute('aria-expanded', open)
+  if (restore) $('#choose').focus()
 }
 
 function bind() {
@@ -398,6 +409,9 @@ function bind() {
 document.addEventListener('click', event => {
   if (!event.target.closest('.copy-group')) menu(false)
 })
+document.addEventListener('focusin', event => {
+  if (!$('#options').hidden && !event.target.closest('#choose, #options')) menu(false)
+})
 document.addEventListener('keydown', event => {
   if ($('#help').open || event.defaultPrevented) return
   if (event.key === 'Escape' && !$('#options').hidden) {
@@ -413,10 +427,44 @@ document.addEventListener('keydown', event => {
 function refreshLanguage() {
   const next = currentLanguage()
   if (next === params.language) return
+  // Rebuilding the localized shell interrupts live input before its change event.
+  bookmark()
+  const focus = document.activeElement
+  const link = focus.closest('#list a')?.hash
+  const expanded = $('.stage.expanded')
+  const pre = $('#source pre')
+  const { scrollTop, scrollLeft } = pre
+  const dialog = $('#help[open]')
+  const draft = dialog?.querySelector('#preset-value')
+  const drawer = $('#drawer').open
   params.language = next
   buildShell()
+  if (expanded) fullscreen()
+  if (coding) $('#source pre').scrollTo(scrollLeft, scrollTop)
+  if (drawer) browse()
+  if (draft) {
+    share()
+    const field = $('#preset-value')
+    field.value = draft.value
+    field.setSelectionRange(draft.selectionStart, draft.selectionEnd)
+  } else if (dialog) {
+    const ai = !!dialog.querySelector('pre')
+    $(ai ? '#ai' : '#guide').focus()
+    help(ai)
+  }
+  if (link) $('#list a[href="' + link + '"]')?.focus()
+  else if (focus.id === 'motion') focusPreview()
+  else if (focus === pre) $('#source pre').focus()
+  else if (focus.dataset.format) $('[data-format="' + focus.dataset.format + '"]').focus()
+  else if (focus.dataset.copy || focus.id === 'share') $('#choose').focus()
+  else if (focus.id) document.getElementById(focus.id)?.focus({ preventScroll: true })
 }
 window.addEventListener('languagechange', refreshLanguage)
-window.addEventListener('hashchange', select)
+window.addEventListener('hashchange', () => {
+  // Commands and presets belong to the selection that opened them.
+  menu(false)
+  if ($('#help').open) $('#help').close()
+  select()
+})
 motionQuery.addEventListener('change', syncControls)
 buildShell()

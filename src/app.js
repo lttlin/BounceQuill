@@ -1,5 +1,6 @@
 import { languages, languageFor, translate } from './i18n.js'
-import { catalog, createMotion, generate, response } from './library.js'
+import { catalog, createMotion, generate } from './library.js'
+import { curveMetrics, curvePath, curveWindowMs } from './curve.js'
 import { presetCode, readPreset } from './preset.js'
 import { icon } from './icons.js'
 
@@ -111,12 +112,23 @@ function buildShell() {
                 <path id="reference-line" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-dasharray="5 4"/>
               </svg>
             </div>
-            <div class="curve-key" aria-hidden="true">
-              <span class="current-key">${t('currentCurve')}</span>
-              <span id="curve-match" hidden>=</span>
-              <span class="reference-key" hidden>${t('referenceCurve')}</span>
-              <span id="curve-time">${t('curveTime')}</span>
-            </div>
+            <table id="curve-metrics" aria-label="${t('metrics')}">
+              <thead><tr class="curve-key">
+                <td><button id="curve-info" aria-haspopup="dialog" title="${t('metrics')}">
+                  <span id="curve-time">${t('curveTime')}</span>${icon('info', 14)}<span class="sr">${t('metrics')}</span>
+                </button></td>
+                <th scope="col"><span class="current-key">${t('currentCurve')}</span></th>
+                <th scope="col" class="reference-column" hidden>
+                  <span id="curve-match" aria-hidden="true" hidden>=</span><span class="reference-key">${t('referenceCurve')}</span>
+                </th>
+              </tr></thead>
+              <tbody>
+                <tr><th scope="row">${t('overshoot')}</th>
+                  <td id="current-overshoot"></td><td id="reference-overshoot" class="reference-column" hidden></td></tr>
+                <tr><th scope="row">${t('settling')}</th>
+                  <td id="current-settling"></td><td id="reference-settling" class="reference-column" hidden></td></tr>
+              </tbody>
+            </table>
             <div class="curve-actions">
               <button id="pin-curve">${icon('pin', 15)}${t('pinCurve')}</button>
               <button id="restore-curve" aria-label="${t('restoreReference')}" hidden>${icon('restore', 15)}${t('restoreCurve')}</button>
@@ -194,21 +206,33 @@ function displayValue(key, value) {
   return value + (key === 'speed' ? '×' : key === 'bounce' ? '%' : '')
 }
 
-// Both traces use the same 0–0.94 s window and 54 SVG units per unit of response.
-function curvePath(values) {
-  return 'M' + Array.from({ length: 221 }, (_, x) => {
-    const y = 85 - response(x / 220 * .94 * values.speed, values) * 54
-    return (x + 2) + ' ' + y.toFixed(2)
-  }).join('L')
+function showMetrics(column, values) {
+  const peak = $('#' + column + '-overshoot')
+  const time = $('#' + column + '-settling')
+  if (!values) {
+    peak.textContent = time.textContent = ''
+    time.removeAttribute('aria-label')
+    return
+  }
+  const { overshootPercent, settlingMs } = curveMetrics(values)
+  const percent = value => (value / 100).toLocaleString(params.language, {
+    style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1
+  })
+  if (!overshootPercent) peak.textContent = text('noOvershoot')
+  else peak.textContent = overshootPercent < .1 ? '<' + percent(.1) : percent(overshootPercent)
+  const milliseconds = settlingMs === null ? '>' + curveWindowMs : Math.round(settlingMs)
+  time.textContent = text('milliseconds').replace('{value}', milliseconds)
+  if (settlingMs === null) time.setAttribute('aria-label', text('unsettled'))
+  else time.removeAttribute('aria-label')
 }
 
 function syncReference() {
   const pinned = !!reference
   $('#pin-curve').hidden = pinned
-  $('#curve-time').hidden = pinned
   $('#restore-curve').hidden = !pinned
   $('#clear-curve').hidden = !pinned
-  $('.reference-key').hidden = !pinned
+  for (const cell of all('.reference-column')) cell.hidden = !pinned
+  showMetrics('reference', reference)
   $('#target').style.display = pinned ? 'none' : ''
   if (pinned) $('#reference-line').setAttribute('d', curvePath(reference))
   else $('#reference-line').removeAttribute('d')
@@ -241,6 +265,7 @@ function syncControls() {
   $('#reduce').disabled = motionQuery.matches
   $('.reduce').title = motionQuery.matches ? text('system') : ''
   const path = curvePath(params)
+  showMetrics('current', params)
   $('#line').setAttribute('d',path)
   $('#fill').setAttribute('d',path + 'V92H2Z')
   const matches = matchesReference()
@@ -367,14 +392,15 @@ function share() {
   input.select()
 }
 
-function help(ai) {
+function help(section) {
   const modal = $('#help')
+  const topics = section === 'metrics' ? ['peakTip', 'settlingTip', 'modelTip'] : ['intro', 'tune', 'compareTip', 'export', 'presetTip']
   const filename = selected.name + names[format]
   modal.innerHTML = `${tool('close', 'close', text('close'))}
-    <h3 id="help-title">${text(ai ? 'ai' : 'guide')}</h3>` + (ai
+    <h3 id="help-title" data-section="${section}">${text(section)}</h3>` + (section === 'ai'
     ? `<p>${text('aiHelp')}</p><pre>node scripts/export.mjs ${selected.id} ${format} '${JSON.stringify(params)}' &gt; ${filename}</pre>
        <a target="_blank" rel="noreferrer" href="./docs/AI.md">AI.md ${icon('upRight',14)}</a>`
-    : ['intro', 'tune', 'compareTip', 'export', 'presetTip'].map(key => `<p>${text(key)}</p>`).join(''))
+    : topics.map(key => `<p>${text(key)}</p>`).join(''))
   $('#close').onclick = () => modal.close()
   modal.showModal()
 }
@@ -428,8 +454,9 @@ function bind() {
     document.body.dataset.theme = dark ? 'dark' : 'light'
     $('#theme').innerHTML = icon(dark ? 'sun' : 'moon')
   }
-  $('#guide').onclick = () => help(false)
-  $('#ai').onclick = () => help(true)
+  $('#guide').onclick = () => help('guide')
+  $('#ai').onclick = () => help('ai')
+  $('#curve-info').onclick = () => help('metrics')
   $('#reset').onclick = () => update({ ...catalog.defaults, language: params.language })
   $('#pin-curve').onclick = () => {
     reference = Object.fromEntries(springKeys.map(key => [key, params[key]]))
@@ -523,9 +550,9 @@ function refreshLanguage() {
     field.value = draft.value
     field.setSelectionRange(draft.selectionStart, draft.selectionEnd)
   } else if (dialog) {
-    const ai = !!dialog.querySelector('pre')
-    $(ai ? '#ai' : '#guide').focus()
-    help(ai)
+    const section = dialog.querySelector('#help-title').dataset.section
+    $(section === 'metrics' ? '#curve-info' : '#' + section).focus()
+    help(section)
   }
   if (link) $('#list a[href="' + link + '"]')?.focus()
   else if (focus.id === 'motion') focusPreview()

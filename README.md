@@ -6,7 +6,7 @@
 
 ## How much bounce is too much?
 
-Drag a card a short distance and let go. Now pin the curve, change **Damping** and repeat the gesture. The dashed line remembers the first release. The solid line shows the new one.
+Drag a card a short distance and let go. Pin the default curve, turn **Damping** down from 19 to 12 and try again. The spring now travels 31.1% past its target instead of 12.5%, and takes 639 ms to settle instead of 339 ms.
 
 When the motion feels right, copy a component or share the preset in the URL. Existing integrations can keep listening for `openmotion:change`.
 
@@ -32,6 +32,13 @@ Select **Follow browser** to clear just the language preference. Changes to the 
 ## Compare spring curves
 
 Choose **Pin curve** under the graph. Focus moves to Speed. Use the arrow keys or drag the sliders to compare your current settings (solid line) with the reference (dashed line). Both use the same 0.94-second window and vertical scale. Pins mark the reference numbers beside each slider. An equals sign appears when all three values match.
+
+Open **0–940 ms** under the graph for a guide to both readings.
+
+- **Overshoot** measures the largest excursion past the target during those 940 ms, as a percentage of the requested travel. On a 100 px move, 12% means 12 px beyond the target. **None** means the curve never went past the target in that window. A smaller positive excursion than 0.1% appears as `<0.1%`.
+- **Settles ±2%** gives the elapsed time until the response stays within ±2% of the target. The calculation checks later rebounds beyond the right edge of the graph. `>940 ms` means the spring has yet to settle in the plotted window.
+
+Each column uses the continuous spring model at its own speed. The readings remain available when reduced motion makes the preview instant. They describe one uninterrupted step, independent of the device frame rate or the distance you drag.
 
 **Restore** applies the pinned speed, elasticity and damping, keeping your current color and reduced-motion setting. **Clear** removes the reference without changing the sliders. Use Tab to reach either button and Enter or Space to activate it.
 

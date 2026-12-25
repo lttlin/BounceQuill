@@ -18,7 +18,7 @@ export function exampleFile(name, format) {
 // Keep the preview server and the production copy step on the same explicit list.
 export const assets = new Set([
   'index.html', 'LICENSE', 'docs/AI.md', 'docs/workbench.png',
-  'src/app.js', 'src/artwork.js', 'src/catalog.json', 'src/i18n.js', 'src/icons.js',
+  'src/app.js', 'src/artwork.js', 'src/catalog.json', 'src/curve.js', 'src/i18n.js', 'src/icons.js',
   'src/library.js', 'src/mark.svg', 'src/preset.js', 'src/runtime.js', 'src/style.css',
   ...catalog.controls.language.enum.map(lang => 'src/locales/' + identifier(lang) + '.json'),
   ...catalog.components.map(item => 'src/effects/' + identifier(item.id) + '.js'),

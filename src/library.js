@@ -1,6 +1,6 @@
 import { labelsFor } from './i18n.js'
 import catalog from './catalog.json' with { type: 'json' }
-import { mount, response } from './runtime.js'
+import { mount, response, springRates } from './runtime.js'
 import { artwork } from './artwork.js'
 import { swipe } from './effects/swipe.js'
 import { expand } from './effects/expand.js'
@@ -56,7 +56,7 @@ export function generate(id, format, overrides) {
   const config = settings(overrides)
   const options = JSON.stringify(config, null, 2)
   const words = JSON.stringify(labelsFor(config.language, id), null, 2)
-  const source = [effect, response, mount, ...(scenery ? [artwork] : [])].join('\n\n')
+  const source = [effect, springRates, response, mount, ...(scenery ? [artwork] : [])].join('\n\n')
   const setup = `${effect.name}, ${options}, ${words}${scenery ? ', artwork' : ''}`
   const credit = 'BounceQuill · MIT · OpenMotion contributors'
   const notice = `/*

@@ -1,23 +1,16 @@
-# OpenMotion
-
-**[在线试用 ↗](https://lttlin.github.io/OpenMotion/)** · [上手示例](https://lttlin.github.io/zh/tools/openmotion/) · [全部工具](https://lttlin.github.io/zh/)
+# BounceQuill
 
 [English](README.md) · [机器可读索引](src/catalog.json) · [AI 接入指南](docs/AI.md)
 
-在浏览器中调节弹簧参数，亲手试用交互，再把效果复制为独立 HTML、React 组件或 Vue 单文件组件。六个原创示例共用一套 JavaScript 弹簧实现。工作台与 HTML 示例无需 CDN、密钥或后端服务。
+**[拖动卡片试手感 ↗](https://lttlin.github.io/BounceQuill/#swipe)**
 
-![OpenMotion 中文工作台中，滑动卡片堆正在预览内华达山脉，右侧可调整速度、弹性和阻尼](docs/workbench.zh-CN.png)
+## 松手之后，还要弹几下？
 
-## 本地运行
+把最上面的卡片拖出一点，松手。固定当前曲线，换个阻尼，再松一次手。虚线留下第一次的轨迹，实线告诉你这次多久能停稳。
 
-准备 Node.js 22.12 或更新版本和现代浏览器。在仓库根目录执行以下命令。
+挑好手感，可以复制组件，也可以分享带参数的链接。已经接入旧版的页面仍然可以监听 `openmotion:change`。
 
-```sh
-npm ci
-npm run dev
-```
-
-打开 [127.0.0.1:4311](http://127.0.0.1:4311/)。服务仅监听本机，可用环境变量 `PORT` 修改端口。仅体验工作台时，直接运行 `node scripts/serve.mjs` 即可，无需安装开发依赖。工作台通过 HTTP 加载模块和 JSON 文件。
+![BounceQuill 中文工作台中，滑动卡片堆正在预览内华达山脉，右侧可调整速度、弹性和阻尼](docs/workbench.zh-CN.png)
 
 ## 体验六种交互
 
@@ -46,7 +39,7 @@ npm run dev
 
 ## 分享预设
 
-点击「复制代码」旁的箭头，选择「分享预设」。可以直接复制当前配置，也可以粘贴以下片段并点击「应用」。把片段接在任意 OpenMotion 工作台的网址后也可打开预设。修改参数后，地址栏里的预设会同步更新，方便收藏。
+点击「复制代码」旁的箭头，选择「分享预设」。可以直接复制当前配置，也可以粘贴以下片段并点击「应用」。把片段接在任意 BounceQuill 工作台的网址后也可打开预设。修改参数后，地址栏里的预设会同步更新，方便收藏。
 
 ~~~text
 #toggle?v=1&speed=1.15&bounce=60&damping=18&color=7658eb&reduce=0
@@ -104,6 +97,17 @@ demo.replay()
 // 移除容器或切换语言重新挂载前，调用 demo.destroy()
 ```
 
+## 在本机调试动效
+
+准备 Node.js 22.12 或更新版本和现代浏览器。在仓库根目录执行以下命令。
+
+```sh
+npm ci
+npm run dev
+```
+
+打开 [127.0.0.1:4311](http://127.0.0.1:4311/)。服务仅监听本机，可用环境变量 `PORT` 修改端口。仅体验工作台时，直接运行 `node scripts/serve.mjs` 即可，无需安装开发依赖。工作台通过 HTTP 加载模块和 JSON 文件。
+
 ## 构建与测试
 
 ```sh
@@ -127,3 +131,7 @@ npm run test:browser
 在 `src/effects/` 中新增自包含的动效函数，在 `src/library.js` 与 `src/catalog.json` 注册，补齐六份翻译和 `tests/browser.mjs` 中的交互检查。导出器会读取预览使用的函数源码，请保留生成模块的未压缩版本。
 
 [MIT 许可证](LICENSE) © 2026 OpenMotion contributors
+
+---
+
+[返回工具集](https://lttlin.github.io/zh/) · [图文指南](https://lttlin.github.io/zh/tools/bouncequill/)

@@ -27,5 +27,5 @@ export function serve(root = '.', port = 4311) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const server = await serve(process.argv.includes('--dist') ? 'dist' : '.', Number(process.env.PORT || 4311))
-  console.log(`OpenMotion  http://127.0.0.1:${server.address().port}/`)
+  console.log(`BounceQuill  http://127.0.0.1:${server.address().port}/`)
 }

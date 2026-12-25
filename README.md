@@ -1,23 +1,16 @@
-# OpenMotion
-
-**[Live demo ↗](https://lttlin.github.io/OpenMotion/)** · [Quick guide](https://lttlin.github.io/tools/openmotion/) · [All tools](https://lttlin.github.io/)
+# BounceQuill
 
 [简体中文](README.zh-CN.md) · [Component index](src/catalog.json) · [Guide for AI assistants](docs/AI.md)
 
-Tune a spring in the browser, try it with a pointer or keyboard, then copy a working HTML file, React component or Vue single-file component. The six examples use original illustrations and a shared JavaScript spring implementation. The workbench and its HTML exports run without CDNs, API keys or a backend.
+**[Try the swipe stack ↗](https://lttlin.github.io/BounceQuill/#swipe)**
 
-![OpenMotion showing the Swipe Stack interaction, its preview and spring settings](docs/workbench.png)
+## How much bounce is too much?
 
-## Run locally
+Drag a card a short distance and let go. Now pin the curve, change **Damping** and repeat the gesture. The dashed line remembers the first release. The solid line shows the new one.
 
-Use Node.js 22.12+ and a current browser. Run these commands from the repository root.
+When the motion feels right, copy a component or share the preset in the URL. Existing integrations can keep listening for `openmotion:change`.
 
-```sh
-npm ci
-npm run dev
-```
-
-Open [127.0.0.1:4311](http://127.0.0.1:4311/). Set `PORT` to change the port. The development server binds to loopback. For a quick start without dev dependencies, `node scripts/serve.mjs` also works. Serve the workbench over HTTP so the browser can import its modules and JSON files.
+![BounceQuill showing the Swipe Stack interaction, its preview and spring settings](docs/workbench.png)
 
 ## Choose an interaction
 
@@ -46,7 +39,7 @@ The reference stays in memory across component and language changes, presets, Ba
 
 ## Share a preset
 
-Open the arrow next to **Copy code** and choose **Share preset**. Copy the fragment below or paste a new one and choose **Apply**. The fragment also works after the address of any running OpenMotion workbench. Change a setting to update an opened preset in your address bar, then bookmark it.
+Open the arrow next to **Copy code** and choose **Share preset**. Copy the fragment below or paste a new one and choose **Apply**. The fragment also works after the address of any running BounceQuill workbench. Change a setting to update an opened preset in your address bar, then bookmark it.
 
 ~~~text
 #toggle?v=1&speed=1.15&bounce=60&damping=18&color=7658eb&reduce=0
@@ -104,6 +97,17 @@ demo.replay()
 // Call demo.destroy() before discarding the host or remounting in a new language.
 ```
 
+## Run the motion workbench
+
+Use Node.js 22.12+ and a current browser. Run these commands from the repository root.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open [127.0.0.1:4311](http://127.0.0.1:4311/). Set `PORT` to change the port. The development server binds to loopback. For a quick start without dev dependencies, `node scripts/serve.mjs` also works. Serve the workbench over HTTP so the browser can import its modules and JSON files.
+
 ## Build and verify
 
 ```sh
@@ -127,3 +131,7 @@ The static build and preview use the same list in [scripts/files.mjs](scripts/fi
 Add a self-contained effect in `src/effects/`, register it in `src/library.js` and `src/catalog.json` and supply all six translations. Extend the interaction checks in `tests/browser.mjs`. Keep generator modules unminified because exports reuse the source of the same functions that run in the preview.
 
 [MIT](LICENSE) © 2026 OpenMotion contributors
+
+---
+
+[Field guide](https://lttlin.github.io/tools/bouncequill/) · [Other projects](https://lttlin.github.io/)

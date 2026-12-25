@@ -30,7 +30,7 @@ function buildShell() {
   $('#app').innerHTML = `
     <header>
       ${tool('menu', 'menu', t('browse'))}
-      <a class="logo" href="#swipe"><img src="./src/mark.svg" alt="">OpenMotion</a>
+      <a class="logo" href="#swipe"><img src="./src/mark.svg" alt="">BounceQuill</a>
       <span class="version">v${catalog.version}</span>
       <nav>
         <button id="guide" aria-label="${t('guide')}">${icon('book')}${t('guide')}</button>
@@ -40,7 +40,7 @@ function buildShell() {
         </select></label>
         ${tool('theme', document.body.dataset.theme === 'dark' ? 'sun' : 'moon', t('theme'))}
         <span class="divider"></span>
-        <a id="github" href="https://github.com/lttlin/OpenMotion" target="_blank" rel="noreferrer">
+        <a id="github" href="https://github.com/lttlin/BounceQuill" target="_blank" rel="noreferrer">
           ${icon('github')}<span>GitHub</span>${icon('upRight', 14)}</a>
       </nav>
     </header>
@@ -181,7 +181,7 @@ function select() {
   instance?.destroy()
   instance = createMotion($('#motion'), selected.id, params)
   $('h1').textContent = text(selected.title)
-  document.title = $('h1').textContent + ' · OpenMotion'
+  document.title = $('h1').textContent + ' · BounceQuill'
   $('#description').textContent = text(selected.description)
   $('#hint').innerHTML = icon('hand',16) + text(selected.hint)
   search()

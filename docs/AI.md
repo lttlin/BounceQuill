@@ -1,4 +1,4 @@
-# OpenMotion integration guide for assistants
+# BounceQuill integration guide for assistants
 
 Use the files in this repository as the source of truth. No hosted API, API key or package installation is needed to generate a file with Node.js 22.12+.
 

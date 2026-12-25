@@ -3,7 +3,7 @@
 </template>
 
 <script setup>
-// OpenMotion · MIT · OpenMotion contributors
+// BounceQuill · MIT · OpenMotion contributors
 import { onMounted, onBeforeUnmount, ref } from 'vue'
 
 const host = ref(null)

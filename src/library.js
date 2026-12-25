@@ -58,7 +58,7 @@ export function generate(id, format, overrides) {
   const words = JSON.stringify(labelsFor(config.language, id), null, 2)
   const source = [effect, response, mount, ...(scenery ? [artwork] : [])].join('\n\n')
   const setup = `${effect.name}, ${options}, ${words}${scenery ? ', artwork' : ''}`
-  const credit = 'OpenMotion · MIT · OpenMotion contributors'
+  const credit = 'BounceQuill · MIT · OpenMotion contributors'
   const notice = `/*
 MIT License
 

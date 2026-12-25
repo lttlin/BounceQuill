@@ -1,5 +1,5 @@
 'use client'
-// OpenMotion · MIT · OpenMotion contributors
+// BounceQuill · MIT · OpenMotion contributors
 import React, { useEffect, useRef } from 'react'
 
 export default function DragSwitch({ onValueChange } = {}) {

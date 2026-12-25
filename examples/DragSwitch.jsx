@@ -82,10 +82,14 @@ function toggle({ $, label, render, on, change, drag, spring }) {
   return flip
 }
 
-function response(t, options) {
+function springRates(options) {
   const frequency = 12 + options.bounce * 0.13
   const decay = options.damping * 0.5
-  const w = Math.sqrt(frequency ** 2 - decay ** 2)
+  return { decay, w: Math.sqrt(frequency ** 2 - decay ** 2) }
+}
+
+function response(t, options) {
+  const { decay, w } = springRates(options)
   return 1 - Math.exp(-decay * t) * (Math.cos(w * t) + decay / w * Math.sin(w * t))
 }
 

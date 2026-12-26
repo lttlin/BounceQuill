@@ -12,6 +12,13 @@ When the motion feels right, copy a component or share the preset in the URL. Ex
 
 ![BounceQuill showing the Swipe Stack interaction, its preview and spring settings](docs/workbench.png)
 
+<details>
+<summary>View the worked example</summary>
+
+![A named Drag Switch preset with speed, bounce, damping and color controls](docs/practice.png)
+
+</details>
+
 ## Choose an interaction
 
 | ID | Example | Try it |
@@ -43,6 +50,16 @@ Each column uses the continuous spring model at its own speed. The readings rema
 **Restore** applies the pinned speed, elasticity and damping, keeping your current color and reduced-motion setting. **Clear** removes the reference without changing the sliders. Use Tab to reach either button and Enter or Space to activate it.
 
 The reference stays in memory across component and language changes, presets, Back, Forward and Reset. Reloading clears it. The preview, shared presets and HTML, React and Vue exports always use the current settings.
+
+## Save a preset in this browser
+
+Open **My presets** beside **Copy code**. On narrow screens, use the bookmark icon. Name the current interaction and choose **Save** or press Enter. Try the Drag Switch preset below, save it as “Soft landing”, then switch to Spring Panel. Open **My presets** and choose **Apply** to return to Drag Switch at 1.15× speed, 60% elasticity and 18 damping.
+
+Each entry shows its component and settings. **Rename** keeps those values. **Remove** asks for confirmation, with **Cancel** focused first. Escape cancels an edit or removal, then closes the list. You can keep up to 100 presets with unique names of up to 48 characters. Saving the same settings under another name creates a separate entry.
+
+The list stays in this browser’s storage for this site. Each record contains only a name and the validated preset fragment described below. Applying a preset keeps your language, export format, pinned curve and system motion preference. The reduced-motion switch stores your own choice, even when the system forces reduced motion. Names stay out of shared links and exported files.
+
+Invalid entries are skipped. If storage is blocked or full, the dialog warns you that changes last only for this page. Reloading drops those changes. Copy a share fragment to keep the settings elsewhere.
 
 ## Share a preset
 

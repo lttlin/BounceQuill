@@ -2,6 +2,7 @@ import { languages, languageFor, translate } from './i18n.js'
 import { catalog, createMotion, generate } from './library.js'
 import { curveMetrics, curvePath, curveWindowMs } from './curve.js'
 import { presetCode, readPreset } from './preset.js'
+import { createPresetDialog } from './preset-dialog.js'
 import { icon } from './icons.js'
 
 const $ = selector => document.querySelector(selector)
@@ -19,6 +20,14 @@ const formats = { html: 'HTML', react: 'React', vue: 'Vue' }
 const names = { html: '.html', react: '.jsx', vue: '.vue' }
 const motionQuery = matchMedia('(prefers-reduced-motion: reduce)')
 let selected, instance, format = 'html', coding = false, toastTimer
+const savedPresets = createPresetDialog({
+  dialog: $('#saved-presets'), text, motionQuery,
+  current: () => presetCode(selected.id, params),
+  apply(code) {
+    applyPreset(code)
+    message(text('presetApplied'))
+  }
+})
 const palettes = ['#ff6845', '#f4ab2a', '#1baf89', '#418afb', '#7658eb', '#f05899']
 function tool(id, glyph, title) {
   return `<button id="${id}" class="tool" aria-label="${title}" title="${title}">${icon(glyph)}</button>`
@@ -65,12 +74,16 @@ function buildShell() {
       <main>
         <div class="intro">
           <div><h1></h1><p id="description"></p></div>
-          <div class="copy-group">
-            <button id="copy" aria-label="${t('copy')}">${icon('copy', 16)}${t('copy')}</button>
-            <button id="choose" aria-expanded="false" aria-controls="options" aria-label="${t('format')}">${icon('down', 15)}</button>
-            <div id="options" hidden>${Object.entries(formats).map(([key, title]) =>
-              `<button data-copy="${key}">${t('copyFormat').replace('{format}', title)}${icon('copy', 15)}</button>`).join('')}
-              <button id="share" aria-haspopup="dialog">${t('share')}${icon('link', 16)}</button>
+          <div class="intro-actions">
+            <button id="presets" aria-haspopup="dialog" aria-controls="saved-presets"
+              aria-label="${t('myPresets')}" title="${t('myPresets')}">${icon('bookmark',17)}<span>${t('myPresets')}</span></button>
+            <div class="copy-group">
+              <button id="copy" aria-label="${t('copy')}">${icon('copy', 16)}${t('copy')}</button>
+              <button id="choose" aria-expanded="false" aria-controls="options" aria-label="${t('format')}">${icon('down', 15)}</button>
+              <div id="options" hidden>${Object.entries(formats).map(([key, title]) =>
+                `<button data-copy="${key}">${t('copyFormat').replace('{format}', title)}${icon('copy', 15)}</button>`).join('')}
+                <button id="share" aria-haspopup="dialog">${t('share')}${icon('link', 16)}</button>
+              </div>
             </div>
           </div>
         </div>
@@ -335,6 +348,11 @@ async function copy(key) {
   }
 }
 
+function applyPreset(code) {
+  if (location.hash === code) select()
+  else location.hash = code
+}
+
 function share() {
   menu(false)
   $('#choose').focus()
@@ -367,8 +385,7 @@ function share() {
     const code = normalized()
     if (!code) return
     modal.close()
-    if (location.hash === code) select()
-    else location.hash = code
+    applyPreset(code)
   }
   $('#copy-preset').onclick = async () => {
     const code = normalized()
@@ -455,6 +472,7 @@ function bind() {
     $('#theme').innerHTML = icon(dark ? 'sun' : 'moon')
   }
   $('#guide').onclick = () => help('guide')
+  $('#presets').onclick = savedPresets.open
   $('#ai').onclick = () => help('ai')
   $('#curve-info').onclick = () => help('metrics')
   $('#reset').onclick = () => update({ ...catalog.defaults, language: params.language })
@@ -515,7 +533,7 @@ document.addEventListener('focusin', event => {
   if (!$('#options').hidden && !event.target.closest('#choose, #options')) menu(false)
 })
 document.addEventListener('keydown', event => {
-  if ($('#help').open || event.defaultPrevented) return
+  if ($('#help').open || $('#saved-presets').open || event.defaultPrevented) return
   if (event.key === 'Escape' && !$('#options').hidden) {
     menu(false)
     $('#choose').focus()
@@ -543,6 +561,10 @@ function refreshLanguage() {
   buildShell()
   if (expanded) fullscreen()
   if (coding) $('#source pre').scrollTo(scrollLeft, scrollTop)
+  if ($('#saved-presets').open) {
+    savedPresets.localize()
+    return
+  }
   if (drawer) browse()
   if (draft) {
     share()
@@ -566,6 +588,7 @@ window.addEventListener('hashchange', () => {
   // Commands and presets belong to the selection that opened them.
   menu(false)
   if ($('#help').open) $('#help').close()
+  if ($('#saved-presets').open) $('#saved-presets').close()
   select()
 })
 motionQuery.addEventListener('change', syncControls)

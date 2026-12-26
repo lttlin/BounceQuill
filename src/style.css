@@ -63,6 +63,9 @@ main{max-width:1536px;width:100%;margin:0 auto;min-width:0;padding:clamp(26px,3v
 .intro{justify-content:space-between;margin-bottom:30px;gap:16px}
 h1{font-size:clamp(28px,2.42vw,39px);letter-spacing:-.045em;line-height:1.16;margin:0;font-weight:650}
 #description{margin:8px 0 0;color:var(--muted);font-size:15px}
+.intro-actions{display:flex;gap:10px;flex:none}
+#presets{justify-content:center;border:1px solid var(--line);padding:0 14px;border-radius:11px;height:42px;gap:7px}
+#presets:hover{background:var(--tint)}
 .copy-group{border-radius:11px;gap:0;position:relative;color:var(--bg);background:var(--ink);box-shadow:0 2px 5px var(--shadow)}
 .copy-group>button{height:42px;font-size:14px;padding:0 16px;font-weight:550}
 .copy-group>button:hover{color:inherit;opacity:.72}
@@ -156,6 +159,52 @@ h3{margin:0 0 18px;font-size:22px}
 dialog p{line-height:1.7;color:var(--muted)}
 dialog pre{border-radius:8px;background:var(--control);white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:18px}
 #help a{color:var(--accent)}
+#saved-presets{--danger:#b32f3b;width:480px;max-height:88dvh;padding:0 24px 20px;overflow:auto;
+  overscroll-behavior:contain;scroll-padding-top:70px}
+body:has(#saved-presets[open]){overflow:hidden}
+.saved-header,.saved-row,.saved-actions,.saved-summary,.saved-values,.saved-match,.saved-summary span{
+  display:flex;gap:8px;align-items:center
+}
+.saved-header,.saved-row,.saved-summary{justify-content:space-between}
+.saved-header{position:sticky;top:0;z-index:1;background:var(--bg);padding:19px 0 10px}
+.saved-header h3{margin:0;font-size:20px;overflow-wrap:anywhere}
+#presets-close,.saved-match{flex:none}
+#preset-notice,#saved-empty,.saved-values{color:var(--muted);font-size:13px}
+#preset-notice.warning{border-left:3px solid var(--accent);padding-left:10px;color:var(--ink)}
+#saved-form{background:var(--rail);border:1px solid var(--line);padding:15px;border-radius:12px;margin-top:14px;
+  display:grid;gap:8px;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+#saved-form>:not(input,.saved-actions){grid-column:1/-1}
+#saved-form:has(#cancel-edit)>*{grid-column:1/-1}
+#saved-form label{font-weight:550;font-size:13px;margin-top:4px}
+#saved-form p{margin:5px 0}
+#preset-name{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;height:40px;padding:0 10px}
+#saved-status{font-size:13px;line-height:1.5}
+#saved-status:not(:empty){padding-top:10px}
+#saved-presets:has([aria-invalid=true]) #saved-status,#confirm-remove{color:var(--danger)}
+body[data-theme=dark] #saved-presets{--danger:#ff979e}
+#preset-name[aria-invalid=true],#saved-presets #confirm-remove{border-color:var(--danger)}
+#preset-list{list-style:none;margin:16px 0 0;padding:0}
+.saved-item{padding:14px 0}
+.saved-item+.saved-item{border-top:1px solid var(--line)}
+.saved-item:last-child{padding-bottom:0}
+.saved-name{font-weight:650;overflow-wrap:anywhere;font-size:15px;min-width:0}
+.saved-match{gap:4px;color:var(--accent);font-size:12px;font-weight:550}
+.saved-summary{flex-wrap:wrap;font-size:13px;font-weight:550;gap:4px 10px}
+.saved-row+.saved-summary{margin:6px 0}
+.saved-summary span{gap:6px;overflow-wrap:anywhere}
+.saved-color{font:12px ui-monospace,Menlo,monospace;color:var(--muted)}
+.saved-color i{width:13px;height:13px;border:1px solid var(--line);border-radius:50%}
+.saved-values{flex-wrap:wrap;gap:3px 12px;font-variant-numeric:tabular-nums;font-size:12px}
+.saved-actions{flex-wrap:wrap;justify-content:flex-end}
+.saved-item .saved-actions{margin-top:10px;justify-content:flex-start}
+.saved-actions button{padding:6px 11px;min-height:36px;border:1px solid var(--line);border-radius:8px;gap:5px;
+  font-size:13px;white-space:normal;overflow-wrap:anywhere;scroll-margin-bottom:14px}
+.saved-actions button:hover{background:var(--control)}
+.saved-actions [data-preset-action=apply]{color:var(--accent);background:var(--tint);border-color:transparent}
+.saved-actions [data-preset-action=apply]:hover{border-color:currentColor}
+#save-preset{color:var(--bg);background:var(--ink);height:40px;padding:0 15px}
+#save-preset:hover{opacity:.85}
+#saved-empty{text-align:center;margin:20px 0 0}
 #drawer{margin:0;max-height:none;height:100dvh;width:min(82vw,325px);border:0;border-radius:0;padding:0}
 #drawer aside{min-height:100%;padding-top:10px}
 #toast:not(:empty){position:fixed;bottom:32px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;
@@ -221,12 +270,24 @@ dialog pre{border-radius:8px;background:var(--control);white-space:pre-wrap;over
   #canvas{padding:24px 4px 20px}
   .toolbar{height:58px}
   .copy-group>button{height:38px;padding:0 11px;font-size:13px}
+  #presets span{display:none}
+  #presets{width:38px;height:38px;border-radius:9px;padding:0}
+  .intro-actions{gap:6px}
   .section-title{font-size:15px}
   .range{margin-top:17px}
   input[type=range]{height:25px}
   .reduce{font-size:14px}
 }
 @media(max-width:540px){
+  #saved-presets{padding:0 16px 16px}
+  .saved-header{padding-top:12px}
+  #saved-form{padding:12px}
+  #saved-form>*{grid-column:1/-1}
+  #saved-form button{flex:1;justify-content:center}
+  #preset-name{font-size:16px}
+  .saved-actions button{padding:6px 9px;min-height:40px}
+  .saved-item .saved-actions button{flex:auto;justify-content:center}
+  .saved-item .saved-actions .icon{display:none}
   .intro{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
   .intro>div:first-child{display:contents}
   h1{font-size:23px;overflow-wrap:anywhere}

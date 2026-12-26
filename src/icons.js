@@ -1,4 +1,7 @@
 const paths = {
+  bookmark: '<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/>',
+  edit: '<path d="m4 15 12-12 5 5L9 20l-6 1zM13 6l5 5"/>',
+  trash: '<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/>',
   link: '<path d="M10 14l4-4m-6 1-2 2a4.2 4.2 0 0 0 6 6l2-2m-4-10 2-2a4.2 4.2 0 0 1 6 6l-2 2"/>',
   stack: '<rect x="8" y="4" width="12" height="16" rx="2.5" transform="rotate(10 14 12)"/><path d="m4 18-2-12q0-2 2-2l2-.5"/>',
